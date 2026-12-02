@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1636">
+<meta name="description" content="Жасанды интеллекттің ішкі әлеміне интерактивті 3D саяхат: деректер, нейрондық желі, оқыту, өңдеу және нәтижелер.">
+<title>AI JOURNEY · ЖИ әлеміне саяхат</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap">
+<style>
+/* VOICE   calm, cinematic science-museum guide for school students
+   IDEA    a holographic lab you fly through: the AI pipeline as a ring of five stations
+   PICTURE glowing point-and-line 3D models (brain, network, processor) in deep navy space
+   COLOUR  navy space lit by electric blue, turquoise and violet; white glass panels like the printed poster
+   TYPE    Unbounded for titles, Inter for reading; LAYOUT full-bleed 3D, journey map on top, guide panel left / bottom sheet */
+:root{color-scheme:dark;--navy:#172B50;--blue:#366BF5;--turq:#61C4D5;--vio:#8A82DF;--text:#33456b;--mute:#6b7a99;
+--disp:'Unbounded','Inter',system-ui,sans-serif;--font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#091431;color:#fff;font:16px/1.55 var(--font);overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3{text-wrap:balance}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;outline:none}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 95% at 50% 45%,transparent 58%,rgba(2,7,22,.55))}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.lb{position:absolute;left:0;top:0;white-space:nowrap;font:600 13px/1.2 var(--font);color:#fff;padding:6px 12px;border-radius:999px;background:rgba(9,20,49,.62);border:1px solid rgba(255,255,255,.2);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s,background .3s;will-change:transform}
+.lb.show{opacity:1;visibility:visible}
+.lb.tap{pointer-events:auto;cursor:pointer;min-height:34px;display:inline-flex;align-items:center;gap:7px}
+.lb.tap::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--turq);box-shadow:0 0 10px var(--turq)}
+.lb.tap.seen::before{background:#fff;box-shadow:none}
+.lb.on{background:var(--blue);border-color:transparent}
+.lb.sm{font-size:12px;font-weight:500;padding:4px 10px;background:rgba(9,20,49,.45);color:rgba(255,255,255,.9)}
+.lb.res{font-size:14px;padding:9px 15px;background:#fff;color:var(--navy);border:0;box-shadow:0 8px 30px rgba(54,107,245,.5)}
+.lb.big{font:600 13px/1.2 var(--disp);padding:9px 15px;background:rgba(9,20,49,.72)}
+.lb.fbk{background:rgba(138,130,223,.92);border-color:transparent}
+
+/* top bar */
+#top{position:fixed;z-index:6;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));pointer-events:none}
+#top>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px;border-radius:12px;font:600 13px/1 var(--disp);letter-spacing:.05em;white-space:nowrap}
+#map{margin:0 auto;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:rgba(12,26,60,.6);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#map button{display:flex;align-items:center;gap:8px;border:0;background:none;border-radius:999px;padding:0 14px;min-height:40px;color:rgba(255,255,255,.75);font-size:13.5px;font-weight:500;white-space:nowrap;transition:background .3s,color .3s}
+#map button b{font:600 11px/1 var(--disp);opacity:.85}
+#map button:hover{color:#fff;background:rgba(255,255,255,.08)}
+#map button.on{background:#fff;color:var(--navy)}
+#map button.done:not(.on) b{color:var(--turq);opacity:1}
+.icon{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);background:rgba(12,26,60,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.icon[aria-pressed=true]{background:#fff;color:var(--navy)}
+@media(max-width:1099px){#map button span{display:none}#map button{padding:0 13px}#map button.on span{display:inline}}
+@media(max-width:899px){.brand span{display:none}#map button.on span{display:none}#map button{padding:0 12px}}
+@media(max-width:360px){#map button{padding:0 9px}#top{gap:6px}}
+
+/* intro */
+#intro{position:fixed;z-index:4;left:0;right:0;bottom:0;padding:0 24px calc(36px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;transition:opacity .8s,transform .9s cubic-bezier(.2,.8,.2,1)}
+#intro .kick{font-size:13.5px;font-weight:500;color:var(--turq);margin:0 0 12px}
+#intro h1{font:600 clamp(27px,4.6vw,58px)/1.08 var(--disp);margin:0 0 14px;max-width:17ch;text-shadow:0 4px 40px rgba(54,107,245,.5)}
+#intro .sub{font-size:clamp(16px,1.5vw,19px);color:rgba(230,238,255,.86);max-width:32em;margin:0 0 24px}
+#intro .note{margin:16px 0 0;font-size:13px;color:rgba(220,230,255,.6)}
+#intro .author{margin:10px 0 0;font-size:13.5px;font-weight:500;color:rgba(230,238,255,.78)}
+#intro.gone{opacity:0;transform:translateY(30px);pointer-events:none}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:14px;border:0;font-weight:600;font-size:15px;line-height:1.15;text-align:center;transition:transform .2s,box-shadow .3s,background .3s,opacity .3s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--blue);color:#fff;box-shadow:0 10px 30px rgba(54,107,245,.4),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn.primary:hover{background:#2f5fe0}
+.btn.ghost{background:rgba(23,43,80,.07);color:var(--navy)}
+.btn.line{background:transparent;border:1.5px solid rgba(23,43,80,.2);color:var(--navy)}
+.btn.big{min-height:58px;padding:0 34px;border-radius:18px;font:600 15px/1 var(--disp);letter-spacing:.06em;box-shadow:0 0 0 0 rgba(97,196,213,.5),0 14px 44px rgba(54,107,245,.55);animation:pulse 2.6s infinite}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.45;pointer-events:none}
+button:focus-visible,.chip:focus-visible{outline:3px solid var(--turq);outline-offset:2px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(97,196,213,.55),0 14px 44px rgba(54,107,245,.55)}70%{box-shadow:0 0 0 18px rgba(97,196,213,0),0 14px 44px rgba(54,107,245,.55)}100%{box-shadow:0 0 0 0 rgba(97,196,213,0),0 14px 44px rgba(54,107,245,.55)}}
+
+/* glass panels: white, like the printed poster */
+.glass{background:rgba(255,255,255,.93);color:var(--navy);border:1px solid rgba(255,255,255,.75);box-shadow:0 30px 80px rgba(2,8,30,.45),inset 0 1px 0 #fff;backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%)}
+html.lite .glass{background:rgba(250,252,255,.97);backdrop-filter:none;-webkit-backdrop-filter:none}
+#panel{position:fixed;z-index:5;left:max(20px,env(safe-area-inset-left));top:72px;width:384px;max-height:calc(100% - 92px);border-radius:26px;display:flex;flex-direction:column;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s}
+#panel.off{opacity:0;transform:translateX(-40px);pointer-events:none}
+#pbody{overflow-y:auto;overflow-x:hidden;padding:22px 24px 8px;overscroll-behavior:contain;scrollbar-width:thin}
+.grab{display:none;justify-content:center;padding:6px 0 0}
+.grab button{width:72px;height:24px;border:0;background:none;position:relative}
+.grab button::after{content:'';position:absolute;left:20px;right:20px;top:10px;height:4px;border-radius:4px;background:rgba(23,43,80,.25)}
+.zp{display:none}.zp.on{display:block;animation:fadeUp .6s both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.zn{font:600 11.5px/1 var(--disp);color:var(--blue);margin:0 0 8px}
+.zp h2{font:600 23px/1.18 var(--disp);margin:0 0 10px;color:var(--navy)}
+.zp h3{font-size:15px;margin:18px 0 8px;color:var(--navy)}
+.zp p{margin:0 0 14px;font-size:15.5px;color:var(--text)}
+.zp p.small{font-size:14px;color:var(--mute)}
+.zp p.demo{font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:flex-start;margin-top:12px}
+.zp p.demo::before{content:'i';flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 var(--font);background:rgba(138,130,223,.2);color:#5b52b8;margin-top:1px}
+.fact{background:rgba(97,196,213,.14);border-radius:14px;padding:12px 14px}
+.fact strong{color:var(--navy)}
+.pnav{display:flex;gap:10px;align-items:center;padding:12px 16px 16px;border-top:1px solid rgba(23,43,80,.08)}
+.pnav .btn{flex:1;min-width:0}
+#pcount{font:600 11px/1 var(--disp);color:var(--mute);flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(23,43,80,.14);background:#fff;font-size:14px;font-weight:600;color:var(--navy);transition:background .25s,color .25s,border-color .25s}
+.chip:hover{border-color:var(--blue)}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip.seen::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--turq)}
+.prog{display:flex;justify-content:space-between;font-size:13.5px;color:var(--mute);margin:4px 0 6px}
+.prog b{color:var(--navy);font-variant-numeric:tabular-nums}
+.meter{height:6px;border-radius:6px;background:rgba(23,43,80,.08);overflow:hidden;margin:0 0 16px}
+.meter i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--turq),var(--blue));transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:rgba(23,43,80,.07);margin:0 0 12px}
+.seg button{border:0;background:none;border-radius:10px;min-height:38px;font-size:13.5px;font-weight:600;color:var(--text);padding:0 4px}
+.seg button.on{background:#fff;color:var(--navy);box-shadow:0 2px 10px rgba(23,43,80,.12)}
+.lx{min-height:5.4em}
+.samples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.samples button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:14px;border:1.5px solid rgba(23,43,80,.12);background:#fff;font-size:12.5px;font-weight:600;color:var(--navy)}
+.samples button.on{border-color:var(--blue);box-shadow:0 0 0 3px rgba(54,107,245,.15)}
+.bars{display:grid;gap:8px;margin:14px 0 6px}
+.bar{display:grid;grid-template-columns:26px minmax(0,1fr) 44px;align-items:center;gap:10px;font-size:14px}
+.bar span{font-weight:700;text-align:center}
+.bar i{height:10px;border-radius:6px;background:rgba(23,43,80,.08);overflow:hidden}
+.bar i b{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--vio),var(--blue));transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.res{font-weight:600;color:var(--navy)!important;min-height:1.5em}
+.steps{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px;counter-reset:s}
+.steps li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:12px;font-size:14.5px;font-weight:500;color:#43547a;background:rgba(23,43,80,.04);transition:background .35s,color .35s}
+.steps li::before{counter-increment:s;content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(23,43,80,.1);color:var(--navy)}
+.steps li.on{background:var(--navy);color:#fff}.steps li.on::before{background:var(--turq);color:var(--navy)}
+.steps li.ok::before{background:var(--blue);color:#fff;content:'✓'}
+.steps small{display:none;font-size:13px;font-weight:400;opacity:.85;margin-top:3px}
+.steps li.on small{display:block}
+.steps li div{min-width:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.stats div{background:rgba(23,43,80,.05);border-radius:12px;padding:8px 10px}
+.stats small{display:block;font-size:12px;color:var(--mute)}
+.stats b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats b.bad{color:#6a5fd0}.stats b.good{color:#1f8fa3}
+.chart{position:relative;height:96px;border-radius:14px;background:rgba(23,43,80,.05);margin:0 0 12px;padding:10px 12px 22px 12px}
+.chart svg{width:100%;height:100%;display:block;overflow:visible}
+.chart span{position:absolute;font-size:11.5px;color:var(--mute)}
+.chart .cy{left:12px;top:6px}.chart .cx{right:12px;bottom:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row .btn{flex:1 1 140px}
+.row.c{justify-content:center}.row.c .btn{flex:0 1 auto}
+.result{margin:12px 0 4px;padding:14px;border-radius:14px;background:var(--navy);color:#fff}
+.result b{display:block;font:600 15px/1.3 var(--disp);margin-bottom:4px}
+.result small{font-size:13px;opacity:.8}
+.fbt{margin-top:12px!important;background:rgba(138,130,223,.16);border-radius:14px;padding:12px 14px}
+@media(max-width:899px){
+ #panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:min(48%,440px);border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+ #panel.off{transform:translateY(60px)}
+ .grab{display:flex}
+ #panel.min #pbody .zp>:not(.zh){display:none}
+ #panel.min #pbody{padding-bottom:0}
+ .zp h2{font-size:19px;margin-bottom:8px}
+ .zn{margin-bottom:6px}
+ #pbody{padding:4px 20px 6px}
+ .pnav{padding:10px 14px 12px}
+ .lx{min-height:0}
+}
+
+/* info card */
+#card{position:fixed;z-index:7;right:max(20px,env(safe-area-inset-right));top:72px;width:360px;max-height:calc(100% - 92px);overflow-y:auto;border-radius:24px;padding:22px 22px 18px;opacity:0;transform:translateY(12px) scale(.98);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+#card.on{opacity:1;transform:none}
+#card .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(23,43,80,.07);display:grid;place-items:center;color:var(--navy)}
+#card .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--turq));color:#fff;margin-bottom:14px;box-shadow:0 10px 24px rgba(54,107,245,.35)}
+#card .ck{font:600 11.5px/1.3 var(--disp);color:var(--blue);margin:0 0 6px;padding-right:44px}
+#card h3{font:600 21px/1.2 var(--disp);margin:0 0 10px;padding-right:40px}
+#card p{margin:0 0 12px;color:var(--text);font-size:15.5px}
+#card .ex{border-radius:14px;background:rgba(97,196,213,.15);padding:12px 14px;font-size:15px;color:var(--navy)}
+#card .ex:empty{display:none}
+#card .ex b{display:block;font-size:12.5px;color:#1f8fa3;margin-bottom:4px}
+#card .formula{font:500 14px/1.4 var(--disp);background:var(--navy);color:#fff;border-radius:12px;padding:12px 14px;margin:0 0 8px;overflow-x:auto;white-space:nowrap}
+#card .mini{font-size:13px;color:var(--mute);margin:0}
+#card .hint2{font-size:13px;color:var(--mute);margin:10px 0 0}
+@media(max-width:899px){#card{left:10px;right:10px;width:auto;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));max-height:52%}}
+
+/* final */
+#final{position:fixed;z-index:5;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));width:min(780px,calc(100% - 24px));border-radius:28px;padding:26px 28px 24px;text-align:center;opacity:0;transform:translate(-50%,30px);transition:opacity .8s .4s,transform .9s .4s cubic-bezier(.2,.8,.2,1)}
+#final.on{opacity:1;transform:translate(-50%,0)}
+#final h2{font:600 clamp(20px,2.6vw,30px)/1.18 var(--disp);margin:0 0 14px}
+#final p{margin:0 auto 18px;max-width:40em;color:var(--text)}
+#final .author{margin:16px 0 0;font-size:13px;color:var(--mute)}
+.chain{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 4px;margin:0 0 14px;font-size:13.5px;font-weight:600}
+.chain span{padding:6px 12px;border-radius:999px;background:rgba(54,107,245,.1);color:#2350c8}
+.chain span.v{background:rgba(138,130,223,.18);color:#5b52b8}
+.chain i{align-self:center;color:#8a97b5;font-style:normal}
+@media(max-width:600px){#final{padding:20px 18px 18px}#final p{font-size:15px}.chain{font-size:12.5px}.chain span{padding:5px 9px}}
+
+#hint{position:fixed;z-index:4;left:50%;top:68px;transform:translate(-50%,-6px);padding:9px 16px;border-radius:999px;background:rgba(9,20,49,.75);border:1px solid rgba(255,255,255,.16);font-size:13.5px;opacity:0;transition:opacity .5s,transform .5s;pointer-events:none;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
+#hint.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:900px){#hint{top:auto;bottom:28px;margin-left:200px}}
+#toast{position:fixed;z-index:9;left:50%;bottom:24px;transform:translate(-50%,20px);padding:10px 16px;border-radius:14px;background:#fff;color:var(--navy);font-size:14px;font-weight:500;opacity:0;transition:.4s;pointer-events:none;max-width:calc(100% - 24px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* audio guide + subtitles */
+#guide{position:fixed;z-index:6;left:12px;bottom:16px;width:640px;padding:10px 10px 12px 16px;border-radius:20px;background:rgba(9,20,49,.84);border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 50px rgba(2,8,30,.45);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#fff;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
+#guide.on{opacity:1;transform:none}
+html.lite #guide{background:rgba(9,20,49,.95);backdrop-filter:none;-webkit-backdrop-filter:none}
+.gh{display:flex;align-items:center;gap:10px}
+.gl{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--turq);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gl b{font-weight:500;color:rgba(255,255,255,.78);overflow:hidden;text-overflow:ellipsis;min-width:0}
+#gkind{flex:none}#gkind::after{content:' ·';color:rgba(255,255,255,.5)}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px;flex:none}
+.eq i{width:3px;height:4px;border-radius:2px;background:var(--turq)}
+#guide.talk .eq i{animation:eq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.18s}.eq i:nth-child(3){animation-delay:.36s}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
+.gc{display:flex;gap:4px;flex:none}
+.gc button{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.1);display:grid;place-items:center;color:#fff;transition:background .2s}
+.gc button:hover{background:rgba(255,255,255,.2)}
+#gplay{background:var(--blue)}#gplay:hover{background:#2f5fe0}
+#gtext{margin:6px 0 8px;font-size:17px;line-height:1.45;font-weight:500;text-wrap:pretty}
+#gtext span{color:rgba(255,255,255,.5);transition:color .25s}
+#gtext span.on{color:#fff}
+#guide.ready #gtext{color:rgba(255,255,255,.85);font-size:15px}
+.gp{height:3px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.gp i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--turq),var(--blue));transition:width .4s linear}
+#gnote{cursor:pointer;margin:10px 6px 0 0;font-size:13px;line-height:1.45;color:#e3e6ff;background:rgba(138,130,223,.24);border-radius:12px;padding:9px 11px}
+#guide.done #gtext,#guide.done .gp,#guide.ready .gp{display:none}
+.lb.lit{background:var(--blue);border-color:transparent}
+@media(max-width:899px){#guide{padding:8px 8px 10px 14px;border-radius:18px}#gtext{font-size:15px;margin:4px 0 7px}.gc button{width:40px;height:40px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" role="img" aria-label="Жасанды интеллекттің виртуалды 3D кеңістігі"></canvas>
+<div id="vig"></div>
+<div id="labels"></div>
+
+<header id="top">
+  <button class="brand" id="home" aria-label="Басты бетке оралу">
+    <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <path d="M16 5L7 11M16 5l9 6M7 11l3 12M25 11l-3 12M10 23h12M16 5v11M7 11l9 5 9-5M10 23l6-7 6 7" stroke="#61C4D5" stroke-width="1.4" stroke-linecap="round" opacity=".75"/>
+      <circle cx="16" cy="5" r="2.6" fill="#fff"/><circle cx="7" cy="11" r="2.3" fill="#61C4D5"/><circle cx="25" cy="11" r="2.3" fill="#8A82DF"/>
+      <circle cx="10" cy="23" r="2.3" fill="#366BF5"/><circle cx="22" cy="23" r="2.3" fill="#366BF5"/><circle cx="16" cy="16" r="3" fill="#fff"/>
+    </svg>
+    <span>AI JOURNEY</span>
+  </button>
+  <nav id="map" aria-label="Саяхат картасы">
+    <button data-z="0"><b>01</b><span>Деректер</span></button>
+    <button data-z="1"><b>02</b><span>Нейрондық желі</span></button>
+    <button data-z="2"><b>03</b><span>Оқыту</span></button>
+    <button data-z="3"><b>04</b><span>Өңдеу</span></button>
+    <button data-z="4"><b>05</b><span>Нәтиже</span></button>
+  </nav>
+  <button class="icon" id="gbtn" aria-pressed="false" aria-label="Аудиогидті қосу" title="Аудиогид"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0116 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"/></svg></button>
+  <button class="icon" id="snd" aria-pressed="false" aria-label="Дыбысты қосу" title="Дыбыс"></button>
+</header>
+
+<section id="intro">
+  <p class="kick">Информатика және жасанды интеллект кабинеті · AI JOURNEY</p>
+  <h1>Жасанды интеллекттің ішкі әлеміне саяхат</h1>
+  <p class="sub">Деректердің қалай білімге, ал білімнің қалай нәтижеге айналатынын зертте.</p>
+  <button class="btn primary big" id="start">САЯХАТТЫ БАСТАУ</button>
+  <p class="note">5 виртуалды аймақ · тіркелусіз · миды саусақпен айналдырып көр</p>
+  <p class="author">Авторы: Жоламан Елдана Жанболатқызы</p>
+</section>
+
+<aside id="panel" class="glass off" aria-live="polite">
+  <div class="grab"><button id="grab" aria-label="Панельді жию немесе ашу" aria-expanded="true"></button></div>
+  <div id="pbody">
+    <section class="zp" data-z="0">
+      <div class="zh"><p class="zn">01 · Аймақ</p><h2>Деректер әлемі</h2></div>
+      <p>Кез келген жасанды интеллект деректен басталады. Мәтін, кескін, дыбыс, бейне және сандар — модель үшін «оқулық» іспетті.</p>
+      <div class="chips" id="dchips"></div>
+      <div class="prog"><span>Зерттелген деректер</span><b id="dprog">0 / 5</b></div>
+      <div class="meter"><i id="dmeter"></i></div>
+      <p class="fact"><strong>Білесің бе?</strong> Компьютер үшін кез келген дерек — сандар. Суреттің әр пикселі де, дыбыстың әр сәті де санмен жазылады.</p>
+      <p class="small">Объектілерден шыққан жарық бөлшектері ортадағы ақпарат ағынына бірігіп, келесі аймаққа — нейрондық желіге бағытталады.</p>
+    </section>
+
+    <section class="zp" data-z="1">
+      <div class="zh"><p class="zn">02 · Аймақ</p><h2>Нейрондық желі</h2></div>
+      <p>Нейрондық желі — өзара байланысқан қарапайым есептеу түйіндерінің (нейрондардың) жүйесі. Ақпарат кіріс қабатынан жасырын қабаттар арқылы шығыс қабатына өтеді.</p>
+      <div class="seg" id="lseg" role="group" aria-label="Қабатты таңдау">
+        <button data-l="-1" class="on">Барлығы</button><button data-l="0">Кіріс</button><button data-l="1">Жасырын</button><button data-l="2">Шығыс</button>
+      </div>
+      <p class="lx" id="ltext"></p>
+      <h3>Желіге 3×3 пиксельдік сурет жібер</h3>
+      <div class="samples" id="samples"></div>
+      <button class="btn primary wide" id="send">Ақпаратты жіберу</button>
+      <div class="bars" id="nout"></div>
+      <p class="res" id="nres"></p>
+      <p class="demo">Бұл — жұмыс принципінің көрнекі демонстрациясы, нақты ЖИ моделі емес.</p>
+    </section>
+
+    <section class="zp" data-z="2">
+      <div class="zh"><p class="zn">03 · Аймақ</p><h2>Модельді оқыту</h2></div>
+      <p>Жасанды интеллект деректердегі заңдылықтарды үйренеді. Оқыту барысында модельдің параметрлері өзгеріп, оның болжамдары жақсаруы мүмкін.</p>
+      <ol class="steps" id="tsteps">
+        <li><div>Деректерді қабылдау<small>Модельге мысық пен иттің белгіленген суреттері беріледі.</small></div></li>
+        <li><div>Болжам жасау<small>Сигнал желі арқылы алға өтіп, модель жауап береді.</small></div></li>
+        <li><div>Қатені анықтау<small>Жауап дұрыс жауаппен салыстырылып, қатенің мөлшері есептеледі.</small></div></li>
+        <li><div>Байланыс салмақтарын өзгерту<small>Қате кері бағытта таралып, байланыстардың салмағы аздап түзетіледі.</small></div></li>
+        <li><div>Қайта үйрену<small>Цикл жаңа эпохада қайталанады — қате біртіндеп азаяды.</small></div></li>
+      </ol>
+      <div class="stats"><div><small>Эпоха</small><b id="tep">0 / 8</b></div><div><small>Қате</small><b id="terr">—</b></div><div><small>Болжам</small><b id="tpred">—</b></div></div>
+      <div class="chart" aria-label="Қатенің азаю графигі"><span class="cy">Қате</span><svg viewBox="0 0 300 70" preserveAspectRatio="none"><polyline id="tline" points="" fill="none" stroke="#366BF5" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="cx">Эпохалар →</span></div>
+      <div class="row"><button class="btn primary" id="tgo">Оқытуды бастау</button><button class="btn ghost" id="treset">Басынан</button></div>
+      <p class="res" id="tres"></p>
+      <p class="small">Міндет: суреттегі мысықты иттен ажырату. Сызықтың қалыңдығы мен жарықтығы — байланыстың салмағы.</p>
+      <p class="demo">Оқыту процесінің жеңілдетілген демонстрациясы. Сандар шартты.</p>
+    </section>
+
+    <section class="zp" data-z="3">
+      <div class="zh"><p class="zn">04 · Аймақ</p><h2>Ақпаратты өңдеу</h2></div>
+      <p>Оқытылған модель жаңа ақпаратты өңдеп, үйренген заңдылықтары негізінде нәтиже ұсынады.</p>
+      <h3>Жаңа деректі таңда</h3>
+      <div class="chips" id="pchips"></div>
+      <p class="small" id="pdesc"></p>
+      <ol class="steps" id="psteps">
+        <li><div>Кіріс<small>Жаңа дерек процессорға түседі. Модель оны бұрын көрмеген.</small></div></li>
+        <li><div>Сандарға айналдыру<small>Дерек сандар тізбегіне (векторға) түрленеді — модель тек сандармен жұмыс істейді.</small></div></li>
+        <li><div>Заңдылықтарды іздеу<small>Сандар оқыту кезінде бапталған салмақтар арқылы өтеді. Модель үйренген белгілерін іздейді.</small></div></li>
+        <li><div>Нәтиже<small>Модель ең ықтимал жауапты ұсынады. Бұл — болжам, сондықтан оны адам тексергені дұрыс.</small></div></li>
+      </ol>
+      <div class="row"><button class="btn primary" id="pnext">Келесі қадам</button><button class="btn ghost" id="pauto">Автоматты</button></div>
+      <div class="result" id="pres" hidden></div>
+      <p class="demo">Нәтижелер — түсіндіруге арналған шартты мысалдар.</p>
+    </section>
+
+    <section class="zp" data-z="4">
+      <div class="zh"><p class="zn">05 · Аймақ</p><h2>Нәтижелер кеңістігі</h2></div>
+      <p>Орталық процессордан төрт бағытқа жарық тарайды. Әр бағыт — жасанды интеллект шеше алатын бір міндет. Нысанды басып, өмірден мысал көр.</p>
+      <div class="chips" id="rchips"></div>
+      <div class="prog"><span>Қаралған мысалдар</span><b id="rprog">0 / 4</b></div>
+      <div class="meter"><i id="rmeter"></i></div>
+      <button class="btn line wide" id="fb">Кері байланысты көрсету</button>
+      <p class="fbt" id="fbt" hidden>Жаңа деректер мен кері байланыс модельді қайта оқыту және жетілдіру үшін пайдаланылуы мүмкін. Күлгін ағын нәтижелерден қайтадан деректер әлеміне оралады.</p>
+    </section>
+  </div>
+  <div class="pnav"><button class="btn ghost" id="prev">Артқа</button><span id="pcount">01 / 05</span><button class="btn primary" id="next">Келесі аймақ</button></div>
+</aside>
+
+<div id="card" class="glass" role="dialog" aria-modal="false" aria-labelledby="ch" hidden>
+  <button class="x" id="cx" aria-label="Жабу"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="ic" id="cic"></div>
+  <p class="ck" id="ck"></p>
+  <h3 id="ch"></h3>
+  <p id="cb"></p>
+  <div class="ex" id="cex"></div>
+  <p class="hint2" id="chint"></p>
+</div>
+
+<section id="final" class="glass" hidden>
+  <h2>Сен жасанды интеллекттің ішкі әлемін зерттедің!</h2>
+  <div class="chain"><span>Деректер</span><i>→</i><span>Оқыту</span><i>→</i><span>Модель</span><i>→</i><span>Нәтиже</span><i>→</i><span class="v">Кері байланыс</span></div>
+  <p>Жасанды интеллект — адамның мүмкіндіктерін кеңейтетін құрал. Оның нәтижесін бағалау және жауапкершілікпен пайдалану адамның қолында.</p>
+  <div class="row c"><button class="btn primary" id="again">Қайта саяхаттау</button><button class="btn line" id="tohome">Басты бетке оралу</button></div>
+  <p class="author">Авторы: Жоламан Елдана Жанболатқызы</p>
+</section>
+
+<div id="guide" role="region" aria-label="Аудиогид және субтитрлер" hidden>
+  <div class="gh">
+    <span class="gl"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="gkind">Аудиогид</span><b id="gname"></b></span>
+    <div class="gc">
+      <button id="gplay" aria-label="Кідірту"></button>
+      <button id="greplay" aria-label="Қайта тыңдау" title="Қайта тыңдау"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4v5h5"/></svg></button>
+      <button id="goff" aria-label="Аудиогидті өшіру" title="Аудиогидті өшіру"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </div>
+  <p id="gtext" aria-live="off"></p>
+  <div class="gp"><i id="gbar"></i></div>
+  <p id="gnote" hidden></p>
+</div>
+<div id="hint"></div>
+<div id="toast" role="status"></div>
+<noscript><p style="position:fixed;inset:auto 0 0 0;padding:20px;text-align:center;background:#fff;color:#172B50">Сайт жұмыс істеуі үшін браузерде JavaScript қосулы болуы керек.</p></noscript>
+
+<script>
+(()=>{
+'use strict';
+/* ================= utilities ================= */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,sm=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+const wrapA=d=>{d=(d+Math.PI)%TAU;if(d<0)d+=TAU;return d-Math.PI};
+let sd=90127;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+const gs=()=>Math.sqrt(-2*Math.log(rnd()||1e-9))*Math.cos(TAU*rnd());
+const hx=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
+const C={blue:hx('#366BF5'),turq:hx('#61C4D5'),vio:hx('#8A82DF'),w:[1,1,1],sky:hx('#A4C0FF')};
+const mx=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
+const l3=mx;
+
+/* ================= quality ================= */
+const coarse=matchMedia('(pointer:coarse)').matches,cores=navigator.hardwareConcurrency||4,mem=navigator.deviceMemory||4;
+const Q=coarse?((cores<=4||mem<=3)?0:1):(cores<=2?1:2);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let dpr=Math.min(window.devicePixelRatio||1,[1.25,1.6,2][Q]);
+if(Q===0)document.documentElement.classList.add('lite');
+
+/* ================= draw lists ================= */
+const MAXP=14000,MAXL=10000,PB=new Float32Array(MAXP*9),LB=new Float32Array(MAXL*14);let pn=0,ln=0;
+function pp(x,y,z,s,c,a,k){if(a<.004||pn>=MAXP)return;const o=pn++*9;PB[o]=x;PB[o+1]=y;PB[o+2]=z;PB[o+3]=s;PB[o+4]=k||0;PB[o+5]=c[0];PB[o+6]=c[1];PB[o+7]=c[2];PB[o+8]=a}
+function ll(ax,ay,az,bx,by,bz,w,c1,c2,a){if(a<.004||ln>=MAXL)return;const o=ln++*14;LB[o]=ax;LB[o+1]=ay;LB[o+2]=az;LB[o+3]=bx;LB[o+4]=by;LB[o+5]=bz;LB[o+6]=w;LB[o+7]=c1[0];LB[o+8]=c1[1];LB[o+9]=c1[2];LB[o+10]=c2[0];LB[o+11]=c2[1];LB[o+12]=c2[2];LB[o+13]=a}
+
+/* ================= 3x4 transforms ================= */
+function M(px,py,pz,ry,rx,s){s=s||1;rx=rx||0;const cy=Math.cos(ry),sy=Math.sin(ry),cx=Math.cos(rx),sx=Math.sin(rx);return[cy*s,sy*sx*s,sy*cx*s,px,0,cx*s,-sx*s,py,-sy*s,cy*sx*s,cy*cx*s,pz]}
+function Mz(a){const c=Math.cos(a),s=Math.sin(a);return[c,-s,0,0,s,c,0,0,0,0,1,0]}
+function Mm(a,b){const o=new Array(12);for(let r=0;r<3;r++){const i=r*4;for(let c=0;c<3;c++)o[i+c]=a[i]*b[c]+a[i+1]*b[4+c]+a[i+2]*b[8+c];o[i+3]=a[i]*b[3]+a[i+1]*b[7]+a[i+2]*b[11]+a[i+3]}return o}
+let _x=0,_y=0,_z=0;
+function tf(m,x,y,z){_x=m[0]*x+m[1]*y+m[2]*z+m[3];_y=m[4]*x+m[5]*y+m[6]*z+m[7];_z=m[8]*x+m[9]*y+m[10]*z+m[11]}
+function PM(m,x,y,z,s,c,a,k){if(a<.004)return;tf(m,x,y,z);pp(_x,_y,_z,s,c,a,k)}
+function LM(m,ax,ay,az,bx,by,bz,w,c1,c2,a){if(a<.004)return;tf(m,ax,ay,az);const x=_x,y=_y,z=_z;tf(m,bx,by,bz);ll(x,y,z,_x,_y,_z,w,c1,c2,a)}
+
+/* ================= camera ================= */
+const BF=48;
+const cam={tx:0,ty:0,tz:0,yaw:0,pitch:.1,dist:80,fov:BF,fn:60,ff:400,sx:0,sy:0};
+const ctl={yaw:0,pitch:0,zoom:1,vy:0,vp:0};
+const V=new Float32Array(16),PJ=new Float32Array(16);
+let EX=0,EY=0,EZ=80,cw=innerWidth,ch=innerHeight,pxs=1;
+function buildMats(yaw,pitch,dist){
+  const cp=Math.cos(pitch);EX=cam.tx+Math.sin(yaw)*cp*dist;EY=cam.ty+Math.sin(pitch)*dist;EZ=cam.tz+Math.cos(yaw)*cp*dist;
+  let zx=EX-cam.tx,zy=EY-cam.ty,zz=EZ-cam.tz,l=Math.hypot(zx,zy,zz)||1;zx/=l;zy/=l;zz/=l;
+  let xx=zz,xz=-zx;l=Math.hypot(xx,xz)||1;xx/=l;xz/=l;const xy=0;
+  const yx=zy*xz-zz*xy,yy=zz*xx-zx*xz,yz=zx*xy-zy*xx;
+  V[0]=xx;V[1]=yx;V[2]=zx;V[3]=0;V[4]=xy;V[5]=yy;V[6]=zy;V[7]=0;V[8]=xz;V[9]=yz;V[10]=zz;V[11]=0;
+  V[12]=-(xx*EX+xy*EY+xz*EZ);V[13]=-(yx*EX+yy*EY+yz*EZ);V[14]=-(zx*EX+zy*EY+zz*EZ);V[15]=1;
+  const f=1/Math.tan(cam.fov*Math.PI/360),a=cw/ch,n=.3,fa=3000;
+  PJ.fill(0);PJ[0]=f/a;PJ[5]=f;PJ[10]=(fa+n)/(n-fa);PJ[11]=-1;PJ[14]=2*fa*n/(n-fa);PJ[8]=-cam.sx;PJ[9]=-cam.sy;
+  pxs=f*ch*dpr/2;
+}
+/* world -> css px (null if behind) */
+function proj(x,y,z){
+  const vx=V[0]*x+V[4]*y+V[8]*z+V[12],vy=V[1]*x+V[5]*y+V[9]*z+V[13],vz=V[2]*x+V[6]*y+V[10]*z+V[14];
+  if(vz>-.5)return null;const iw=1/(-vz);
+  return{x:(PJ[0]*vx*iw-PJ[8]+1)/2*cw,y:(1-(PJ[5]*vy*iw-PJ[9]))/2*ch,d:-vz,s:PJ[5]*ch/2*iw};
+}
+function inView(x,y,z,r){const vz=V[2]*x+V[6]*y+V[10]*z+V[14];return vz-r<0&&-vz-r<cam.ff}
+
+/* ================= WebGL renderer ================= */
+const BGV='attribute vec2 aP;varying vec2 vU;void main(){vU=aP;gl_Position=vec4(aP,0.,1.);}';
+const BGF=`precision mediump float;varying vec2 vU;uniform vec2 uR;uniform vec2 uS;
+void main(){float as=uR.x/uR.y;vec2 p=vec2(vU.x*as,vU.y);vec2 c=vec2(uS.x*as,uS.y);float d=length(p-c);
+vec3 deep=vec3(.024,.045,.12),nav=vec3(.07,.14,.29);vec3 col=mix(nav,deep,smoothstep(0.,1.55,d));
+col+=vec3(.21,.42,.96)*.13*exp(-d*d*2.4);
+vec2 q=p-vec2(-1.2*as*.6,-.95);col+=vec3(.54,.51,.87)*.06*exp(-dot(q,q)*1.4);
+q=p-vec2(1.1*as*.6,.85);col+=vec3(.38,.77,.84)*.045*exp(-dot(q,q)*1.6);
+gl_FragColor=vec4(col,1.);}`;
+const PTV=`attribute vec3 aP;attribute float aS;attribute float aK;attribute vec4 aC;
+uniform mat4 uV;uniform mat4 uP;uniform float uPx;uniform float uMax;uniform vec2 uF;
+varying vec4 vC;varying float vK;
+void main(){vec4 v=uV*vec4(aP,1.);vK=aK;
+if(v.z>-.35){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;vC=vec4(0.);return;}
+gl_Position=uP*v;float d=-v.z;float s=aS*uPx/d;float a=aC.a;
+if(aK<1.5)a*=clamp((uF.y-d)/(uF.y-uF.x),0.,1.);
+a*=smoothstep(.6,5.,d);
+if(s>uMax){a*=uMax/s;s=uMax;}
+if(s<2.){a*=s*.5;s=2.;}
+gl_PointSize=s;vC=vec4(aC.rgb,a);}`;
+const PTF=`precision mediump float;varying vec4 vC;varying float vK;
+void main(){vec2 p=gl_PointCoord*2.-1.;float r2=dot(p,p);if(r2>1.)discard;vec3 col;
+if(vK>.5&&vK<1.5){float r=sqrt(r2);
+ if(r<.5){vec2 q=p/.5;float z=sqrt(max(0.,1.-dot(q,q)));vec3 N=vec3(q.x,-q.y,z);
+  float dif=max(dot(N,normalize(vec3(-.5,.6,.7))),0.);float rim=pow(1.-z,2.5);float sp=pow(max(dot(N,normalize(vec3(-.35,.5,1.))),0.),28.);
+  col=vC.rgb*(.2+.8*dif)+vC.rgb*rim*.9+vec3(sp);}
+ else col=vC.rgb*.55*exp(-(r-.5)*7.);
+}else{col=vC.rgb*(exp(-r2*5.)*.9+smoothstep(.09,0.,r2)*1.1);}
+gl_FragColor=vec4(col*vC.a,1.);}`;
+const LNV=`attribute vec2 aQ;attribute vec3 aA;attribute vec3 aB;attribute vec3 aCa;attribute vec3 aCb;attribute float aW;attribute float aAl;
+uniform mat4 uV;uniform mat4 uP;uniform vec2 uR;uniform float uPx;uniform vec2 uF;
+varying vec3 vC;varying float vS;varying float vH;varying float vG;varying float vA;
+void main(){vec4 a=uV*vec4(aA,1.);vec4 b=uV*vec4(aB,1.);float n=-.4;
+vC=vec3(0.);vS=0.;vH=1.;vG=1.;vA=0.;
+if(a.z>n&&b.z>n){gl_Position=vec4(2.,2.,2.,1.);return;}
+if(a.z>n)a=mix(a,b,(a.z-n)/(a.z-b.z));
+if(b.z>n)b=mix(b,a,(b.z-n)/(b.z-a.z));
+vec4 ca=uP*a;vec4 cb=uP*b;vec2 sa=ca.xy/ca.w*uR*.5;vec2 sb=cb.xy/cb.w*uR*.5;
+vec2 dir=sb-sa;float L=length(dir);dir=L>.0001?dir/L:vec2(1.,0.);vec2 nr=vec2(-dir.y,dir.x);
+bool e=aQ.x>.5;vec4 v=e?b:a;vec4 c=e?cb:ca;
+float d=-v.z;float w=aW*uPx/d;float al=aAl;
+if(w<1.){al*=max(w,.25);w=1.;}
+float g=w+3.;
+c.xy+=nr*aQ.y*g*.5/(uR*.5)*c.w;
+gl_Position=c;
+al*=clamp((uF.y-d)/(uF.y-uF.x),0.,1.)*smoothstep(.6,4.,d);
+vC=e?aCb:aCa;vS=aQ.y;vH=w*.5;vG=g*.5;vA=al;}`;
+const LNF=`precision mediump float;varying vec3 vC;varying float vS;varying float vH;varying float vG;varying float vA;
+void main(){float e=abs(vS)*vG;float core=1.-smoothstep(vH-.5,vH+.8,e);float glow=exp(-max(e-vH,0.)*.9)*.3;
+gl_FragColor=vec4(vC*vA*(core+glow*(1.-core)),1.);}`;
+
+let bgC=[0,.05];
+function mkGL(cv){
+  let gl=null;
+  try{gl=cv.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'})||cv.getContext('experimental-webgl')}catch(e){gl=null}
+  if(!gl)return null;const X=gl.getExtension('ANGLE_instanced_arrays');if(!X)return null;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+  const pg=(vs,fs,at)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));at.forEach((a,i)=>gl.bindAttribLocation(p,i,a));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const nm=gl.getActiveUniform(p,i).name;u[nm]=gl.getUniformLocation(p,nm)}return{p,u}};
+  const bgP=pg(BGV,BGF,['aP']),ptP=pg(PTV,PTF,['aP','aS','aK','aC']),lnP=pg(LNV,LNF,['aQ','aA','aB','aCa','aCb','aW','aAl']);
+  const buf=(d,u)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,u);return b};
+  const tri=buf(new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW),quad=buf(new Float32Array([0,-1,0,1,1,-1,1,1]),gl.STATIC_DRAW);
+  const pb=buf(PB.byteLength,gl.DYNAMIC_DRAW),lb=buf(LB.byteLength,gl.DYNAMIC_DRAW);
+  const pr=gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE),maxPt=pr?pr[1]:64;
+  return{kind:'gl',draw(){
+    const W=cv.width,H=cv.height;gl.viewport(0,0,W,H);
+    gl.disable(gl.BLEND);gl.useProgram(bgP.p);gl.uniform2f(bgP.u.uR,W,H);gl.uniform2f(bgP.u.uS,bgC[0],bgC[1]);
+    gl.bindBuffer(gl.ARRAY_BUFFER,tri);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+    if(ln){const u=lnP.u;gl.useProgram(lnP.p);gl.uniformMatrix4fv(u.uV,false,V);gl.uniformMatrix4fv(u.uP,false,PJ);gl.uniform2f(u.uR,W,H);gl.uniform1f(u.uPx,pxs);gl.uniform2f(u.uF,cam.fn,cam.ff);
+      gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);X.vertexAttribDivisorANGLE(0,0);
+      gl.bindBuffer(gl.ARRAY_BUFFER,lb);gl.bufferSubData(gl.ARRAY_BUFFER,0,LB.subarray(0,ln*14));
+      const L=[[1,3,0],[2,3,12],[3,3,28],[4,3,40],[5,1,24],[6,1,52]];
+      for(const[i,n,o]of L){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,56,o);X.vertexAttribDivisorANGLE(i,1)}
+      X.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP,0,4,ln);
+      for(const[i]of L){X.vertexAttribDivisorANGLE(i,0);gl.disableVertexAttribArray(i)}}
+    if(pn){const u=ptP.u;gl.useProgram(ptP.p);gl.uniformMatrix4fv(u.uV,false,V);gl.uniformMatrix4fv(u.uP,false,PJ);gl.uniform1f(u.uPx,pxs);gl.uniform1f(u.uMax,Math.min(maxPt,240*dpr));gl.uniform2f(u.uF,cam.fn,cam.ff);
+      gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.bufferSubData(gl.ARRAY_BUFFER,0,PB.subarray(0,pn*9));
+      gl.vertexAttribPointer(0,3,gl.FLOAT,false,36,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,1,gl.FLOAT,false,36,12);
+      gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,1,gl.FLOAT,false,36,16);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,4,gl.FLOAT,false,36,20);
+      gl.drawArrays(gl.POINTS,0,pn);for(let i=1;i<4;i++)gl.disableVertexAttribArray(i)}
+  }};
+}
+
+/* ================= 2D canvas fallback ================= */
+function mk2D(cv){
+  const g=cv.getContext('2d');if(!g)return null;const spr=new Map();
+  function sprite(r,gg,b,k){const key=k*1000+Math.round(r*7)*100+Math.round(gg*7)*10+Math.round(b*7);let s=spr.get(key);if(s)return s;
+    const N=64,o=document.createElement('canvas');o.width=o.height=N;const x=o.getContext('2d'),R=Math.round(r*255),G=Math.round(gg*255),B=Math.round(b*255),c=`${R},${G},${B}`;
+    const gr=x.createRadialGradient(N/2,N/2,0,N/2,N/2,N/2);
+    if(k===1){gr.addColorStop(0,'#fff');gr.addColorStop(.22,`rgb(${c})`);gr.addColorStop(.48,`rgba(${c},.85)`);gr.addColorStop(.56,`rgba(${c},.25)`);gr.addColorStop(1,`rgba(${c},0)`)}
+    else{gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.12,`rgba(${c},.95)`);gr.addColorStop(.4,`rgba(${c},.28)`);gr.addColorStop(1,`rgba(${c},0)`)}
+    x.fillStyle=gr;x.fillRect(0,0,N,N);spr.set(key,o);return o}
+  let vx=0,vy=0,vz=0;const view=(x,y,z)=>{vx=V[0]*x+V[4]*y+V[8]*z+V[12];vy=V[1]*x+V[5]*y+V[9]*z+V[13];vz=V[2]*x+V[6]*y+V[10]*z+V[14]};
+  return{kind:'2d',draw(){
+    const W=cv.width,H=cv.height,f0=PJ[0],f5=PJ[5],s8=PJ[8],s9=PJ[9],fn=cam.fn,ff=cam.ff;
+    g.globalCompositeOperation='source-over';g.globalAlpha=1;
+    const bx=(bgC[0]+1)/2*W,by=(1-bgC[1])/2*H,bg=g.createRadialGradient(bx,by,0,bx,by,Math.max(W,H)*.85);
+    bg.addColorStop(0,'#16306a');bg.addColorStop(.45,'#0d1d44');bg.addColorStop(1,'#060c22');g.fillStyle=bg;g.fillRect(0,0,W,H);
+    g.globalCompositeOperation='lighter';g.lineCap='round';
+    for(let i=0;i<ln;i++){const o=i*14;view(LB[o],LB[o+1],LB[o+2]);let ax=vx,ay=vy,az=vz;view(LB[o+3],LB[o+4],LB[o+5]);let bx2=vx,by2=vy,bz=vz;const n=-.4;
+      if(az>n&&bz>n)continue;
+      if(az>n){const k=(az-n)/(az-bz);ax+=(bx2-ax)*k;ay+=(by2-ay)*k;az=n}
+      if(bz>n){const k=(bz-n)/(bz-az);bx2+=(ax-bx2)*k;by2+=(ay-by2)*k;bz=n}
+      const d=-(az+bz)/2;let a=LB[o+13]*clamp((ff-d)/(ff-fn),0,1);if(a<.012)continue;let w=LB[o+6]*pxs/d;if(w<1){a*=Math.max(w,.25);w=1}
+      g.strokeStyle=`rgba(${(LB[o+7]+LB[o+10])*127|0},${(LB[o+8]+LB[o+11])*127|0},${(LB[o+9]+LB[o+12])*127|0},${Math.min(1,a)})`;g.lineWidth=w;
+      g.beginPath();g.moveTo((f0*ax/-az-s8+1)*W/2,(1-(f5*ay/-az-s9))*H/2);g.lineTo((f0*bx2/-bz-s8+1)*W/2,(1-(f5*by2/-bz-s9))*H/2);g.stroke()}
+    for(let i=0;i<pn;i++){const o=i*9;view(PB[o],PB[o+1],PB[o+2]);if(vz>-.35)continue;const d=-vz,k=PB[o+4];let a=PB[o+8];if(k<1.5)a*=clamp((ff-d)/(ff-fn),0,1);a*=sm((d-.6)/4.4);
+      let s=PB[o+3]*pxs/d;if(s>260){a*=260/s;s=260}if(s<2){a*=s/2;s=2}if(a<.012)continue;
+      const X=(f0*vx/d-s8+1)*W/2,Y=(1-(f5*vy/d-s9))*H/2;if(X<-s||Y<-s||X>W+s||Y>H+s)continue;
+      g.globalAlpha=Math.min(1,a);g.drawImage(sprite(PB[o+5],PB[o+6],PB[o+7],k===1?1:0),X-s/2,Y-s/2,s,s)}
+    g.globalAlpha=1;
+  }};
+}
+
+/* ================= geometry helpers ================= */
+function poly(S,pts,closed,z){const n=pts.length;for(let i=0;i<(closed?n:n-1);i++){const p=pts[i],q=pts[(i+1)%n];S.push(p[0],p[1],z,q[0],q[1],z)}}
+function extr(S,pts,closed,d,ev){poly(S,pts,closed,d);poly(S,pts,closed,-d);for(let i=0;i<pts.length;i+=ev||1)S.push(pts[i][0],pts[i][1],d,pts[i][0],pts[i][1],-d)}
+const circ=(cx,cy,r,n,a0=0,a1=TAU)=>{const o=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;o.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}return o};
+const rect=(w,h,x=0,y=0)=>[[x-w/2,y+h/2],[x+w/2,y+h/2],[x+w/2,y-h/2],[x-w/2,y-h/2]];
+function segs(m,S,w,c1,c2,a){for(let i=0;i<S.length;i+=6)LM(m,S[i],S[i+1],S[i+2],S[i+3],S[i+4],S[i+5],w,c1,c2,a)}
+function box(S,w,h,d){const x=w/2,y=h/2,z=d/2,v=[[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]];[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(([a,b])=>S.push(...v[a],...v[b]))}
+function fib(n,r){const o=[];for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,q=Math.sqrt(1-y*y),t=i*2.39996323;o.push([Math.cos(t)*q*r,y*r,Math.sin(t)*q*r])}return o}
+function knn(P,k,maxd){const E=[],seen=new Set();for(let i=0;i<P.length;i++){const c=[];for(let j=0;j<P.length;j++){if(j===i)continue;const d=(P[i][0]-P[j][0])**2+(P[i][1]-P[j][1])**2+(P[i][2]-P[j][2])**2;if(d<maxd*maxd)c.push([d,j])}c.sort((a,b)=>a[0]-b[0]);for(let q=0;q<Math.min(k,c.length);q++){const j=c[q][1],key=i<j?i*1e5+j:j*1e5+i;if(!seen.has(key)){seen.add(key);E.push([i,j])}}}return E}
+function polyAt(pts,s){const n=pts.length-1,f=clamp(s,0,1)*n,i=Math.min(n-1,Math.floor(f)),k=f-i;return[lerp(pts[i][0],pts[i+1][0],k),lerp(pts[i][1],pts[i+1][1],k)]}
+
+/* ================= renderer selection ================= */
+let cv=$('#gl'),REN=null;
+const force2d=/force2d/.test(location.search);
+if(!force2d){try{REN=mkGL(cv)}catch(e){REN=null}}
+if(!REN){const n=document.createElement('canvas');n.id='gl';n.setAttribute('role','img');n.setAttribute('aria-label',cv.getAttribute('aria-label'));cv.replaceWith(n);cv=n;REN=mk2D(cv)}
+const K=[.6,.82,1][Q]*(REN.kind==='2d'?.5:1);
+
+/* ================= HTML labels anchored in 3D ================= */
+const LBL=$('#labels'),ALL_LB=[];let fid=0;
+function mkLabel(text,cls,onClick){const e=document.createElement(onClick?'button':'div');e.className='lb '+(cls||'');e.textContent=text;if(onClick){e.classList.add('tap');e.type='button';e.addEventListener('click',ev=>{ev.stopPropagation();onClick()})}else e.setAttribute('aria-hidden','true');LBL.appendChild(e);e._f=-1;e._v=false;ALL_LB.push(e);return e}
+function lab(e,x,y,z,show){if(!show)return;const p=proj(x,y,z);if(!p||p.x<-50||p.x>cw+50||p.y<-50||p.y>ch+50)return;e._f=fid;if(!e._w)e._w=e.offsetWidth;const hw=Math.min(e._w/2+8,cw/2),px=clamp(p.x,hw,cw-hw);e.style.transform=`translate3d(${px.toFixed(1)}px,${p.y.toFixed(1)}px,0) translate(-50%,-50%)`}
+function setT(e,s){if(e.textContent!==s){e.textContent=s;e._w=0}}
+function labEnd(){for(const e of ALL_LB){const v=e._f===fid;if(v!==e._v){e._v=v;e.classList.toggle('show',v)}}}
+
+/* ================= world layout: 5 stations on a ring ================= */
+const RAD=130,RR=RAD+16,RY=-17;
+const ZONES=[0,1,2,3,4].map(i=>{const a=-Math.PI/2+i*TAU/5,x=RAD*Math.cos(a),z=RAD*Math.sin(a),phi=-a-Math.PI/2;return{i,a,x,z,phi,m:M(x,0,z,phi,0,1)}});
+let lf=0;              // 0 = landscape layout, 1 = portrait layout
+let picks=[];          // tappable things this frame
+let T=0;               // scene time
+
+function pedestal(zm,t){const y=-13-8*lf;for(let i=0;i<64;i++){const th=i/64*TAU+t*.05;PM(zm,Math.cos(th)*24,y,Math.sin(th)*24,.34,C.blue,.4)}
+  for(let i=0;i<40;i++){if(i%4>1)continue;const th=i/40*TAU-t*.07,th2=th+TAU/40;LM(zm,Math.cos(th)*20,y,Math.sin(th)*20,Math.cos(th2)*20,y,Math.sin(th2)*20,.06,C.turq,C.turq,.32)}}
+
+/* ---------- background stars + drifting digital particles ---------- */
+const STARS=[];for(let i=0;i<Math.round(760*K);i++){const x=gs(),y=gs()*.7,z=gs(),l=Math.hypot(x,y,z)||1,r=110+Math.pow(rnd(),.6)*520;STARS.push([x/l*r,y/l*r,z/l*r,.6+rnd()*1.5*(r/300),[C.w,C.turq,C.sky,C.vio][(rnd()*4)|0],rnd()*TAU])}
+const DUST=[];for(let i=0;i<Math.round(760*K);i++){const th=rnd()*TAU,r=18+Math.pow(rnd(),.7)*200;DUST.push([Math.cos(th)*r,(rnd()-.5)*70,Math.sin(th)*r,.22+rnd()*.32,rnd()<.65?C.sky:(rnd()<.5?C.turq:C.vio),rnd()*TAU,.3+rnd()*.8])}
+function drawSky(t){const m=M(0,0,0,t*.006,0,1);for(const s of STARS)PM(m,s[0],s[1],s[2],s[3],s[4],.4+.3*Math.sin(t*1.3+s[5]),2);
+  for(const d of DUST){const y=((d[1]+t*d[6]*.9+35)%70+70)%70-35;pp(d[0]+Math.sin(t*.2+d[5])*1.2,y,d[2]+Math.cos(t*.17+d[5])*1.2,d[3],d[4],.5+.3*Math.sin(t*2+d[5]))}}
+
+/* ---------- the digital brain ---------- */
+const BR=(()=>{const N=Math.round(1150*K),P=[];
+  for(let i=0;i<N;i++){let x,y,z,dx=gs(),dy=gs(),dz=gs();const l=Math.hypot(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;const u=rnd();
+    if(u<.85){const s=dx<0?-1:1,n=1+.075*Math.sin(dy*10+dz*7)*Math.cos(dz*9-dx*6)+.035*Math.sin(dx*17+dy*13+dz*5),sh=rnd()<.8?1:.5+rnd()*.42;
+      x=s*(1.05+Math.abs(dx)*9.2*n)*sh;y=dy*9.4*n*sh+1.2;z=dz*13*n*sh;if(y<-4)y=-4+(y+4)*.4}
+    else if(u<.95){x=dx*6.4;y=-5.4+dy*2.6;z=-8.6+dz*3.8}
+    else{const k=rnd();x=gs()*.7;y=-5-k*7;z=-3-k*1.6+gs()*.5}
+    const fz=clamp((z+13)/26,0,1);let c=fz>.5?mx(C.blue,C.turq,(fz-.5)*2):mx(C.vio,C.blue,fz*2);if(rnd()<.08)c=C.w;
+    P.push({x,y,z,c,s:.3+rnd()*.3,ph:rnd()*TAU,k:rnd()<.05?1:0})}
+  const E=[],cell=2.7,G=new Map(),key=(a,b,c)=>a+'|'+b+'|'+c;
+  P.forEach((p,i)=>{const k=key(Math.floor(p.x/cell),Math.floor(p.y/cell),Math.floor(p.z/cell));if(!G.has(k))G.set(k,[]);G.get(k).push(i)});
+  P.forEach((p,i)=>{const cx=Math.floor(p.x/cell),cy=Math.floor(p.y/cell),cz=Math.floor(p.z/cell),cand=[];
+    for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){const g=G.get(key(cx+a,cy+b,cz+c));if(!g)continue;for(const j of g){if(j<=i)continue;const q=P[j],d=(p.x-q.x)**2+(p.y-q.y)**2+(p.z-q.z)**2;if(d<cell*cell)cand.push([d,j])}}
+    cand.sort((a,b)=>a[0]-b[0]);for(let q=0;q<Math.min(2,cand.length);q++)E.push([i,cand[q][1]])});
+  const adj=P.map(()=>[]);E.forEach((e,k)=>{adj[e[0]].push(k);adj[e[1]].push(k)});
+  const PU=[];for(let i=0;i<Math.round(46*K);i++){const e=(rnd()*E.length)|0;PU.push({e,t:rnd(),sp:.8+rnd()*1.2,from:E[e][0]})}
+  const RINGS=[[19,.35,.2],[21.5,-.5,1.4]];
+  return{draw(t,dt,a){const m=M(0,0,0,t*.13,-.1,1+.012*Math.sin(t*1.2));
+    for(const[i,j]of E){const p=P[i],q=P[j];LM(m,p.x,p.y,p.z,q.x,q.y,q.z,.028,p.c,q.c,.2*a)}
+    for(const p of P)PM(m,p.x,p.y,p.z,p.k?.95:p.s,p.c,(p.k?.95:.5+.4*Math.sin(t*1.7+p.ph))*a,p.k);
+    for(const u of PU){u.t+=dt*u.sp;if(u.t>=1){const to=E[u.e][0]===u.from?E[u.e][1]:E[u.e][0],nx=adj[to];u.from=to;u.e=nx[(rnd()*nx.length)|0];u.t=0}
+      const e=E[u.e],A=P[u.from],B=P[e[0]===u.from?e[1]:e[0]];for(let k=0;k<3;k++){const q=clamp(u.t-k*.12,0,1);PM(m,lerp(A.x,B.x,q),lerp(A.y,B.y,q),lerp(A.z,B.z,q),.75-k*.2,k?C.turq:C.w,(.95-k*.3)*a)}}
+    for(const[r,tx,off]of RINGS){const rm=Mm(m,M(0,1,0,off+t*.05,tx,1));for(let i=0;i<110;i++){const th=i/110*TAU+t*.12;PM(rm,Math.cos(th)*r,0,Math.sin(th)*r,i%11===0?.6:.24,i%11===0?C.w:C.turq,i%11===0?.9*a:.45*a)}}
+  }};
+})();
+
+/* ---------- neural tunnel (start of the journey) ---------- */
+const TUN=(()=>{const R_=24,per=18,pts=[];for(let r=0;r<R_;r++){const z=-14-r*3.2,rad=5.6+Math.sin(r*.55)*1.1+r*.05;for(let k=0;k<per;k++){const a=k/per*TAU+r*.24;pts.push([Math.cos(a)*rad,Math.sin(a)*rad,z])}}
+  return{draw(t,vis){const m=M(0,0,0,0,0,1),rot=t*.7,cs=Math.cos(rot),sn=Math.sin(rot);const P=(i)=>{const p=pts[i];return[p[0]*cs-p[1]*sn,p[0]*sn+p[1]*cs,p[2]]};
+    for(let r=0;r<R_;r++){const col=mx(C.blue,C.turq,r/R_);for(let k=0;k<per;k++){const i=r*per+k,a=P(i),b=P(r*per+(k+1)%per);PM(m,a[0],a[1],a[2],.38,col,.9*vis);LM(m,a[0],a[1],a[2],b[0],b[1],b[2],.035,col,col,.3*vis);
+      if(r<R_-1){const c=P(i+per);LM(m,a[0],a[1],a[2],c[0],c[1],c[2],.03,col,C.vio,.22*vis)}}}
+    for(let k=0;k<per;k+=2){const q=((t*.9+k*.13)%1),z=-14-q*(R_-1)*3.2,a=k/per*TAU+rot;PM(m,Math.cos(a)*6.4,Math.sin(a)*6.4,z,.7,C.w,vis)}
+  }};
+})();
+
+/* ---------- glowing rail that links the five stations ---------- */
+let railG=0,fbG=0;
+function drawRail(t,dt,finalMode,fbOn){railG=lerp(railG,finalMode?1:0,Math.min(1,dt*2));fbG=lerp(fbG,(fbOn||finalMode)?1:0,Math.min(1,dt*2));
+  const n=150,a0=ZONES[0].a,span=4*TAU/5,rel=th=>((th-a0)%TAU+TAU)%TAU;
+  for(let i=0;i<n;i++){const th=i/n*TAU,th2=(i+1)/n*TAU,r=rel(th),fb=r>span,c=fb?C.vio:mx(C.turq,C.blue,r/span);
+    ll(Math.cos(th)*RR,RY,Math.sin(th)*RR,Math.cos(th2)*RR,RY,Math.sin(th2)*RR,.1+.1*railG,c,c,fb?.2+.55*fbG:.2+.35*railG)}
+  const np=Math.round(140*K);for(let i=0;i<np;i++){const th=(i/np*TAU+t*.07)%TAU,r=rel(th),fb=r>span;
+    pp(Math.cos(th)*RR,RY+Math.sin(i*7.3+t*2)*.4,Math.sin(th)*RR,.75+.6*railG+(fb?.4*fbG:0),fb?C.vio:mx(C.turq,C.blue,r/span),fb?.35+.6*fbG:.5+.4*railG)}
+  if(railG>.02)for(let i=0;i<5;i++){const z=ZONES[i],ex=z.x*.84,ez=z.z*.84;ll(0,-9,0,ex,RY+3,ez,.1,C.blue,C.turq,.25*railG);
+    for(let j=0;j<6;j++){const q=(t*.2+j/6)%1;pp(lerp(0,ex,q),lerp(-9,RY+3,q),lerp(0,ez,q),.9,C.turq,.8*railG*Math.sin(Math.PI*q))}}
+}
+
+/* ---------- holographic object builder ---------- */
+function mkObj(d){const o=Object.assign({S:[],F:[],D:[],ry:rnd()*TAU,uy:0,ux:0,wx:0,wy:0,wz:0},d);if(o.build)o.build(o);return o}
+function drawObj(m,o,a,hi){const w=hi?1.4:1;segs(m,o.S,.07*w,o.c,o.c2,.6*a*w);segs(m,o.F,.12*w,C.w,o.c,.85*a);
+  for(let i=0;i<o.D.length;i+=3)PM(m,o.D[i],o.D[i+1],o.D[i+2],.42,C.w,.5*a);if(o.dyn)o.dyn(m,T,a,o);PM(m,0,0,0,11,o.c,.07*a*w)}
+
+/* ================= ZONE 01 · DATA ================= */
+const SEGD={a:[-1,1,1,1],b:[1,1,1,0],c:[1,0,1,-1],d:[-1,-1,1,-1],e:[-1,0,-1,-1],f:[-1,1,-1,0],g:[-1,0,1,0]};
+const DIG=['abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','abc','abcdefg','abcdfg'];
+const DOBJ=[
+ mkObj({k:'text',name:'Мәтін',pL:[-17,-2.5,1],pP:[-5.6,9.8,0],c:C.turq,c2:C.sky,
+  build(o){const sh=[[-3,3.8],[1.6,3.8],[3,2.4],[3,-3.8],[-3,-3.8]];extr(o.S,sh,true,.55);poly(o.S,[[1.6,3.8],[1.6,2.4],[3,2.4]],false,.55);sh.forEach(p=>o.D.push(p[0],p[1],.55))},
+  dyn(m,t,a,o){const ys=[2.5,1.4,.4,-.6,-1.6,-2.6],ls=[2.4,4.6,3.8,4.4,2.9,3.6],q=(t/6)%1;for(let i=0;i<6;i++){const f=clamp(q*9-i,0,1);if(f<=0)continue;LM(m,-2.2,ys[i],.56,-2.2+ls[i]*f,ys[i],.56,i?.13:.24,C.w,o.c,.9*a);if(f<1)PM(m,-2.2+ls[i]*f,ys[i],.56,.6,C.w,a)}}}),
+ mkObj({k:'image',name:'Кескін',pL:[-9,7,-2],pP:[5.6,9.8,0],c:C.blue,c2:C.turq,
+  build(o){const r=rect(7.2,5.4);extr(o.S,r,true,.45);r.forEach(p=>o.D.push(p[0],p[1],.45));poly(o.F,[[-3.2,-2.3],[-1.3,.3],[-.1,-.9],[1.4,1.3],[3.2,-1.1]],false,.46);poly(o.F,circ(-1.7,1.25,.6,14),false,.46)},
+  dyn(m,t,a){const y=2.5-((t*.4)%1)*5;LM(m,-3.4,y,.5,3.4,y,.5,.07,C.turq,C.turq,.6*a);for(let i=0;i<7;i++)PM(m,-3+i,y,.5,.32,C.w,.55*a)}}),
+ mkObj({k:'sound',name:'Дыбыс',pL:[9,7,-2],pP:[-6,-1.6,0],c:C.vio,c2:C.sky,
+  build(o){poly(o.S,circ(0,0,4.3,48),false,0);poly(o.S,circ(0,0,4.9,48),false,-.7)},
+  dyn(m,t,a,o){for(let i=0;i<13;i++){const x=-3.3+i*.55,h=.35+2.3*Math.abs(Math.sin(t*2.6+i*.75)*Math.sin(t*1.1+i*.31));LM(m,x,-h,0,x,h,0,.24,o.c,C.w,.85*a);PM(m,x,h,0,.4,C.w,.7*a)}}}),
+ mkObj({k:'video',name:'Бейне',pL:[17,-2.5,1],pP:[6,-1.6,0],c:C.blue,c2:C.vio,
+  build(o){const r=rect(7.4,4.6);extr(o.S,r,true,.45);r.forEach(p=>o.D.push(p[0],p[1],.45));poly(o.F,[[-.9,1.15],[1.4,0],[-.9,-1.15]],true,.46);poly(o.S,rect(8.8,6.4),true,-.25);for(let i=0;i<11;i++)o.D.push(-4+i*.8,2.85,-.25,-4+i*.8,-2.85,-.25)},
+  dyn(m,t,a){const q=(t*.12)%1;LM(m,-3.2,-1.75,.5,3.2,-1.75,.5,.05,C.w,C.w,.25*a);LM(m,-3.2,-1.75,.5,-3.2+6.4*q,-1.75,.5,.1,C.turq,C.turq,.9*a);PM(m,-3.2+6.4*q,-1.75,.5,.7,C.w,.95*a)}}),
+ mkObj({k:'num',name:'Сандар',pL:[0,-8.5,3],pP:[0,-10.8,0],c:C.turq,c2:C.blue,
+  build(o){const r=rect(8,4.2);extr(o.S,r,true,.45);r.forEach(p=>o.D.push(p[0],p[1],.45));for(let i=0;i<9;i++)for(let j=0;j<4;j++)o.D.push(-3.6+i*.9,-1.4+j*.95,-1.3)},
+  dyn(m,t,a,o){for(let d=0;d<4;d++){const st=Math.floor(t*(.7+d*.55)),v=Math.abs(Math.floor(Math.sin(st*12.9898+d*78.233)*43758.5453))%10,cx=-2.7+d*1.8;
+    for(const s in SEGD){const g=SEGD[s],on=DIG[v].indexOf(s)>=0;LM(m,cx+g[0]*.55,g[1]*1.15,.5,cx+g[2]*.55,g[3]*1.15,.5,on?.2:.12,on?C.w:o.c,o.c,on?.95*a:.08*a)}}}})
+];
+const Z0={sel:-1,hov:-1,seen:new Set(),flows:[],out:[],cL:[0,1.5,-5],cP:[0,4.2,-5]};
+for(let i=0;i<Math.round(120*K);i++)Z0.flows.push({o:i%5,t:rnd(),sp:.16+rnd()*.2,j:[gs()*1.2,gs()*1.2,gs()*1.2]});
+for(let i=0;i<Math.round(64*K);i++)Z0.out.push({t:rnd(),sp:.07+rnd()*.07,j:[gs(),gs(),gs()]});
+{const a=ZONES[0],b=ZONES[1],wx=b.x-a.x,wz=b.z-a.z,c=Math.cos(a.phi),s=Math.sin(a.phi);let dx=c*wx-s*wz,dz=s*wx+c*wz;const l=Math.hypot(dx,dz);Z0.dir=[dx/l,-.12,dz/l*.3];const l2=Math.hypot(...Z0.dir);Z0.dir=Z0.dir.map(v=>v/l2)}
+DOBJ.forEach((o,i)=>{o.lb=mkLabel(o.name,'',()=>selObj(0,i))});
+Z0.coreLb=mkLabel('Ақпарат ағыны','sm');
+function drawZ0(t,dt,act){const zn=ZONES[0],zm=zn.m;pedestal(zm,t);const core=l3(Z0.cL,Z0.cP,lf),any=Z0.sel>=0;
+  DOBJ.forEach((o,i)=>{const p=l3(o.pL,o.pP,lf),sel=Z0.sel===i,hov=Z0.hov===i;if(!sel)o.ry+=dt*.35;
+    o.wx=p[0];o.wy=p[1]+Math.sin(t*.9+i*1.3)*.4;o.wz=p[2];const sc=(sel?1.15:1)*lerp(1,.86,lf);
+    const m=Mm(zm,M(o.wx,o.wy,o.wz,o.ry+o.uy,Math.sin(t*.5+i)*.12+o.ux,sc)),a=any&&!sel?.3:1;drawObj(m,o,a,sel||hov);
+    if(act){tf(zm,o.wx,o.wy,o.wz);picks.push({x:_x,y:_y,z:_z,r:4.2*sc,id:'d'+i,fn:()=>selObj(0,i)});tf(zm,o.wx,o.wy-5.4*sc,o.wz);lab(o.lb,_x,_y,_z,!any||sel)}});
+  const fa=any?.35:1;
+  for(const f of Z0.flows){f.t+=dt*f.sp;if(f.t>1){f.t-=1;f.o=(rnd()*5)|0}const o=DOBJ[f.o],s=f.t,u=1-s;
+    const bx=(o.wx+core[0])/2+f.j[0],by=(o.wy+core[1])/2+2+f.j[1],bz=(o.wz+core[2])/2+3+f.j[2];
+    PM(zm,u*u*o.wx+2*u*s*bx+s*s*core[0],u*u*o.wy+2*u*s*by+s*s*core[1],u*u*o.wz+2*u*s*bz+s*s*core[2],.42,mx(o.c,C.w,s*.6),.85*Math.sin(Math.PI*s)*fa)}
+  const d=Z0.dir;for(const f of Z0.out){f.t+=dt*f.sp;if(f.t>1)f.t-=1;const s=f.t,L=s*50;
+    PM(zm,core[0]+d[0]*L+f.j[0]*s*2.5,core[1]+d[1]*L+f.j[1]*s*2.5+Math.sin(s*9+f.j[0])*.5,core[2]+d[2]*L+f.j[2]*s*2.5,.5,mx(C.turq,C.blue,s),.9*(1-s)*fa)}
+  const cm=Mm(zm,M(core[0],core[1],core[2],t*.9,.4,1));
+  for(let r=0;r<3;r++){const rm=Mm(cm,M(0,0,0,r*1.05,r*.9,1));for(let k=0;k<36;k++){const th=k/36*TAU+t*(1+r*.4);PM(rm,Math.cos(th)*(1.8+r*.5),0,Math.sin(th)*(1.8+r*.5),.3,r===1?C.turq:C.blue,.75*fa)}}
+  PM(cm,0,0,0,2.4,mx(C.blue,C.w,.35),fa,1);PM(cm,0,0,0,9,C.blue,.18*fa);
+  if(act){tf(zm,core[0],core[1]+3.6,core[2]);lab(Z0.coreLb,_x,_y,_z,!any&&lf<.5)}
+}
+
+/* ================= ZONE 02 · NEURAL NETWORK ================= */
+const NETL=[{n:9,g:[3,3],x:-18,sp:3.2,c:C.turq,s:1.5,nm:'Кіріс қабаты',sh:'Кіріс'},{n:16,g:[4,4],x:-9,sp:2.8,c:mx(C.blue,C.sky,.45),s:1.2,nm:'1-жасырын қабат',sh:'Жасырын 1'},{n:16,g:[4,4],x:0,sp:2.8,c:C.blue,s:1.2,nm:'2-жасырын қабат',sh:'Жасырын 2'},{n:9,g:[3,3],x:9,sp:3.2,c:mx(C.blue,C.vio,.5),s:1.3,nm:'3-жасырын қабат',sh:'Жасырын 3'},{n:3,g:[3,1],x:18,sp:4.4,c:C.vio,s:1.9,nm:'Шығыс қабаты',sh:'Шығыс'}];
+const NN=[],NE=[];
+NETL.forEach((l,li)=>{l.i0=NN.length;const[rows,cols]=l.g;l.h=(rows-1)/2*l.sp;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)NN.push({l:li,x:l.x,y:((rows-1)/2-r)*l.sp,z:(c-(cols-1)/2)*l.sp,c:l.c,s:l.s,act:.15,flash:0,inE:[],outE:[],_f:0})});
+for(let li=0;li<4;li++){const A=NETL[li],B=NETL[li+1];for(let i=0;i<A.n;i++)for(let j=0;j<B.n;j++){const e={a:A.i0+i,b:B.i0+j,w:rnd()*2-1,l:li};NN[e.a].outE.push(NE.length);NN[e.b].inE.push(NE.length);NE.push(e)}}
+const NP=[];for(let i=0;i<Math.round(44*K);i++)NP.push({e:(rnd()*NE.length)|0,t:rnd(),sp:.5+rnd()*.7});
+const SAMPLES=[{nm:'Қосу белгісі',sym:'+',px:[0,1,0,1,1,1,0,1,0],pr:[.91,.06,.03]},{nm:'Айқыш',sym:'×',px:[1,0,1,0,1,0,1,0,1],pr:[.05,.89,.06]},{nm:'Шаршы',sym:'□',px:[1,1,1,1,0,1,1,1,1],pr:[.04,.08,.88]}];
+const OUTSYM=['+','×','□'],LT=.85;
+const NS={focus:-1,sample:0,fp:null,acts:null,sel:-1};
+let Z1m=ZONES[1].m;
+NETL.forEach(l=>{l.lb=mkLabel(l.sh,'sm')});
+const NOUTLB=OUTSYM.map(s=>mkLabel(s,'big'));
+function computeActs(s){const A=new Float32Array(NN.length);for(let i=0;i<9;i++)A[i]=s.px[i]?1:.06;
+  for(let li=1;li<4;li++){const l=NETL[li],tmp=[];let mn=1e9,mxv=-1e9;for(let j=0;j<l.n;j++){const n=NN[l.i0+j];let v=0;for(const ei of n.inE){const e=NE[ei];v+=e.w*A[e.a]}tmp.push(v);mn=Math.min(mn,v);mxv=Math.max(mxv,v)}tmp.forEach((v,j)=>{A[l.i0+j]=.1+.9*(v-mn)/((mxv-mn)||1)})}
+  const o=NETL[4];for(let j=0;j<3;j++)A[o.i0+j]=s.pr[j];return A}
+const netDim=li=>{const f=NS.focus;if(f<0)return 1;const g=li===0?0:li===4?2:1;return g===f?1:.12};
+function drawZ1(t,dt,act){const zn=ZONES[1];pedestal(zn.m,t);const m=Mm(zn.m,Mz(-lf*Math.PI/2));Z1m=m;const fp=NS.fp,ft=fp?t-fp.t0:0;
+  NN.forEach((n,k)=>{let tg=.14+.06*Math.sin(t*1.7+k);if(!NS.acts&&n.l===0)tg=SAMPLES[NS.sample].px[k]?.55:.08;if(NS.acts&&(!fp||ft>=n.l*LT))tg=NS.acts[k];
+    n.act=lerp(n.act,tg,Math.min(1,dt*8));if(fp&&ft>=n.l*LT&&!n._f){n._f=1;n.flash=1}n.flash=Math.max(0,n.flash-dt*1.8)});
+  for(let i=0;i<NE.length;i++){const e=NE[i],a=NN[e.a],b=NN[e.b],dm=Math.max(netDim(a.l),netDim(b.l)),aw=Math.abs(e.w);let al=(.05+.13*aw)*dm;
+    if(fp){const k=(ft-e.l*LT)/LT;if(k>0&&k<1.4)al+=.5*NS.acts[e.a]*aw*Math.sin(Math.min(k,1)*Math.PI)*dm}
+    LM(m,a.x,a.y,a.z,b.x,b.y,b.z,.025+.04*aw,a.c,b.c,al)}
+  if(fp)for(let i=0;i<NE.length;i++){const e=NE[i],k=(ft-e.l*LT)/LT;if(k<=0||k>=1)continue;const g=NS.acts[e.a]*Math.abs(e.w);if(g<.12)continue;const a=NN[e.a],b=NN[e.b];
+    PM(m,lerp(a.x,b.x,k),lerp(a.y,b.y,k),lerp(a.z,b.z,k),.35+.45*g,mx(a.c,C.w,.6),.9*g*Math.max(netDim(a.l),netDim(b.l)))}
+  const amb=fp&&!fp.done?.25:1;
+  for(const p of NP){p.t+=dt*p.sp;if(p.t>=1){const ob=NN[NE[p.e].b].outE;p.e=ob.length?ob[(rnd()*ob.length)|0]:(rnd()*144)|0;p.t=0}
+    const e=NE[p.e],a=NN[e.a],b=NN[e.b],dm=Math.max(netDim(a.l),netDim(b.l));
+    PM(m,lerp(a.x,b.x,p.t),lerp(a.y,b.y,p.t),lerp(a.z,b.z,p.t),.45,C.w,.8*amb*dm);const q=Math.max(0,p.t-.06);PM(m,lerp(a.x,b.x,q),lerp(a.y,b.y,q),lerp(a.z,b.z,q),.3,b.c,.45*amb*dm)}
+  NN.forEach((n,k)=>{const dm=netDim(n.l),ac=n.act,sel=NS.sel===k;
+    PM(m,n.x,n.y,n.z,n.s*(1+.35*ac+.5*n.flash)*(sel?1.35:1),mx(n.c,C.w,ac*.5+n.flash*.3),.95*dm,1);PM(m,n.x,n.y,n.z,n.s*(2.6+2*n.flash),n.c,(.1+.35*ac)*dm);
+    if(sel)for(let q=0;q<24;q++){const th=q/24*TAU+t;PM(m,n.x,n.y+Math.cos(th)*1.4,n.z+Math.sin(th)*1.4,.22,C.w,.9)}
+    if(act){tf(m,n.x,n.y,n.z);picks.push({x:_x,y:_y,z:_z,r:n.s*.5,id:'n'+k,fn:()=>neuronCard(k)})}});
+  if(act){NETL.forEach((l,li)=>{tf(m,l.x,-l.h-2.8-3.4*lf,0);lab(l.lb,_x,_y,_z,netDim(li)>.5)});
+    NOUTLB.forEach((e,j)=>{const n=NN[NETL[4].i0+j];tf(m,n.x+2.6,n.y,n.z);lab(e,_x,_y,_z,true)})}
+  if(fp&&!fp.done&&ft>4*LT+.5){fp.done=true;netResult()}
+}
+
+/* ================= ZONE 03 · TRAINING ================= */
+const TLY=[{n:4,x:-13,r:2.8,c:C.turq,s:1.5},{n:6,x:-4.5,r:4.6,c:mx(C.blue,C.sky,.4),s:1.3},{n:6,x:4.5,r:4.6,c:C.blue,s:1.3},{n:2,x:13,r:0,c:C.vio,s:1.9}];
+const TN=[],TE=[];
+TLY.forEach((l,li)=>{l.i0=TN.length;for(let i=0;i<l.n;i++){let y,z;if(l.n===2){y=i?-2.8:2.8;z=0}else{const a=i/l.n*TAU+(li===2?Math.PI/l.n:0)+.3;y=Math.cos(a)*l.r;z=Math.sin(a)*l.r}TN.push({l:li,x:l.x,y,z,c:l.c,s:l.s,fl:0})}});
+for(let li=0;li<3;li++){const A=TLY[li],B=TLY[li+1];for(let i=0;i<A.n;i++)for(let j=0;j<B.n;j++)TE.push({a:A.i0+i,b:B.i0+j,l:li,w0:.28+.4*rnd(),wT:rnd()<.33?.78+.22*rnd():.03+.1*rnd(),ph:rnd()*TAU})}
+const TR={run:false,ep:0,ph:-1,pt:0,p:0,p0:0,errs:[],done:false,dp:[]};
+for(let i=0;i<16;i++)TR.dp.push({n:i%4,j:[gs()*3,gs()*3],d:rnd()*.35});
+const PHD=[1.2,1.5,1.3,1.8,.9],EPOCHS=8;
+const errAt=e=>.05+.63*Math.exp(-.45*e)+((e%2)?.012:-.008)*(e<6?1:0);
+const TOUTLB=[mkLabel('Мысық','big'),mkLabel('Ит','big')],TINLB=mkLabel('Оқыту деректері: мысық пен ит суреттері','sm');
+function trStep(dt){if(!TR.run)return;TR.pt+=dt;if(TR.ph<0){TR.ph=0;TR.pt=0;trUI()}
+  if(TR.pt>=PHD[TR.ph]){TR.pt=0;TR.ph++;if(TR.ph===2)TR.errs.push(errAt(TR.ep));if(TR.ph===3)TR.p0=TR.p;
+    if(TR.ph>4){TR.ph=0;TR.ep++;if(TR.ep>=EPOCHS){TR.run=false;TR.done=true;TR.ph=-1}}trUI()}
+  if(TR.ph===3)TR.p=lerp(TR.p0,(TR.ep+1)/EPOCHS,ease(TR.pt/PHD[3]))}
+function drawZ2(t,dt,act){if(act)trStep(dt);const zn=ZONES[2];pedestal(zn.m,t);const m=Mm(zn.m,Mz(-lf*Math.PI/2)),ph=TR.ph,k=ph>=0?clamp(TR.pt/PHD[ph],0,1):0;
+  const pc=1-errAt(TR.done?EPOCHS-1:TR.ep);
+  for(const e of TE){const a=TN[e.a],b=TN[e.b];let w=lerp(e.w0,e.wT,TR.p);if(ph===3)w+=.12*Math.sin(t*18+e.ph)*(1-TR.p)*Math.sin(k*Math.PI);w=clamp(w,.02,1);
+    let ca=a.c,cb=b.c,al=.08+.6*w;if(ph===3){const q=k*3-(2-e.l);if(q>0&&q<1){ca=cb=C.vio;al+=.25}}
+    LM(m,a.x,a.y,a.z,b.x,b.y,b.z,.03+.26*w,ca,cb,al);
+    if(ph===1){const q=k*3-e.l;if(q>0&&q<1)PM(m,lerp(a.x,b.x,q),lerp(a.y,b.y,q),lerp(a.z,b.z,q),.45,mx(a.c,C.w,.5),.5+.5*w)}
+    if(ph===3){const q=k*3-(2-e.l);if(q>0&&q<1)PM(m,lerp(b.x,a.x,q),lerp(b.y,a.y,q),lerp(b.z,a.z,q),.5,C.vio,.9)}}
+  if(ph===0)for(const d of TR.dp){const n=TN[d.n],q=ease(clamp((k-d.d)/(1-.35),0,1));PM(m,lerp(-24,n.x,q),lerp(d.j[0],n.y,q),lerp(d.j[1],n.z,q),.55,q<1?C.turq:C.w,.95*(1-q*.6))}
+  TN.forEach((n,i)=>{let tg=.12,tint=null;
+    if(ph===0&&n.l===0)tg=k;if(ph===1&&k*3>=n.l)tg=.8;
+    if(ph===2&&n.l===3){const j=i-TLY[3].i0;tg=j===0?pc:1-pc;if((j===0)!==(pc>=.5)&&tg>=.5)tint=C.vio}
+    if(ph===3&&k*3>=3-n.l){tg=.6;tint=C.vio}if(ph===4)tg=.35+.4*Math.sin(k*Math.PI);
+    n.fl=lerp(n.fl,tg,Math.min(1,dt*7));PM(m,n.x,n.y,n.z,n.s*(1+.35*n.fl),mx(tint||n.c,C.w,n.fl*.5),.95,1);PM(m,n.x,n.y,n.z,n.s*2.8,tint||n.c,.1+.3*n.fl)});
+  if(ph===2){const r=4.2+k*4;for(let q=0;q<40;q++){const a1=q/40*TAU,a2=(q+1)/40*TAU;LM(m,13,Math.cos(a1)*r,Math.sin(a1)*r,13,Math.cos(a2)*r,Math.sin(a2)*r,.08,C.vio,C.vio,(1-k)*.8)}}
+  if(act){TOUTLB.forEach((e,j)=>{const n=TN[TLY[3].i0+j];tf(m,n.x+3,n.y,n.z);lab(e,_x,_y,_z,true)});tf(m,-22,6,0);lab(TINLB,_x,_y,_z,ph===0)}
+}
+
+/* ================= ZONE 04 · PROCESSING ================= */
+const PC={shell:fib(Math.round(220*K),4.2),chip:[],pins:[],traces:[],cube:[],lat:[]};
+PC.sE=knn(PC.shell,2,2.2);
+{const o=[[-9.5,8.5],[-8.5,9.5],[8.5,9.5],[9.5,8.5],[9.5,-8.5],[8.5,-9.5],[-8.5,-9.5],[-9.5,-8.5]];poly(PC.chip,o,true,-2.4);poly(PC.chip,rect(15.2,15.2),true,-2.9);
+  for(let x=-7.5;x<=7.5;x+=2.5){PC.pins.push(x,9.5,-2.4,x,10.9,-2.4,x,-9.5,-2.4,x,-10.9,-2.4)}
+  for(let y=-7.5;y<=7.5;y+=2.5){PC.traces.push([[-9.5,y],[-11.6,y],[-13.2,y*1.22],[-16.5,y*1.22]])}
+  for(let y=-7.5;y<=7.5;y+=2.5){PC.traces.push([[9.5,y],[11.6,y],[13.2,y*1.22],[16.5,y*1.22]])}
+  box(PC.cube,2.4,2.4,2.4);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++)PC.lat.push([a*.8,b*.8,c*.8])}
+const PEX=[{nm:'Сурет',desc:'Жаңа фото: модель оны бұрын көрмеген.',vec:'[0.82, 0.13, 0.57, 0.91, …]',res:'Мысық',conf:'сенімділік 93%',c:C.turq},
+  {nm:'Хабарлама',desc:'Жаңа хабарлама: «Құттықтаймыз! Сіз сыйлық ұттыңыз — сілтемені басыңыз».',vec:'[0.05, 0.77, 0.31, 0.64, …]',res:'Спам болуы ықтимал',conf:'сенімділік 88%',c:C.blue},
+  {nm:'Ауа райы',desc:'Бүгінгі деректер: температура, ылғалдылық, атмосфералық қысым.',vec:'[+3 °C, 86 %, 1004 гПа, …]',res:'Ертең жаңбыр жаууы мүмкін',conf:'ықтималдығы 70%',c:C.vio}];
+const PR={ex:0,st:0,t:0,auto:false,at:0,spin:0};
+const PLB={inp:mkLabel('','big'),vec:mkLabel('','sm'),out:mkLabel('','res'),chip:mkLabel('AI процессоры','sm')};
+function drawZ3(t,dt,act){const zn=ZONES[3];pedestal(zn.m,t);const m=Mm(zn.m,Mz(-lf*Math.PI/2)),ex=PEX[PR.ex];
+  if(act){PR.t+=dt;if(PR.auto){PR.at+=dt;if(PR.at>2.8){PR.at=0;if(PR.st<4)procNext();else{PR.auto=false;procUI()}}}}
+  const st=PR.st,k=clamp(PR.t/1.6,0,1),px0=lerp(-23,-18.5,lf),outX=lerp(21,18,lf);
+  segs(m,PC.chip,.07,C.blue,C.turq,.55);segs(m,PC.pins,.06,C.blue,C.blue,.45);
+  PC.traces.forEach((tr,i)=>{const left=i<7,lit=(left&&st>=2)||(!left&&st>=4)||st===3;for(let j=0;j<3;j++)LM(m,tr[j][0],tr[j][1],-2.2,tr[j+1][0],tr[j+1][1],-2.2,.06,C.blue,C.turq,lit?.6:.2);PM(m,tr[3][0],tr[3][1],-2.2,.6,C.turq,lit?.9:.35)});
+  PR.spin+=dt*(st===3?2.4:st>=4?.9:.35);const glow=st===3?1:st===4?.8:.45,cm=Mm(m,M(0,0,0,PR.spin,.35,1));
+  for(const p of PC.shell)PM(cm,p[0],p[1],p[2],.32,C.sky,.5+.45*glow);
+  for(const[i,j]of PC.sE){const a=PC.shell[i],b=PC.shell[j];LM(cm,a[0],a[1],a[2],b[0],b[1],b[2],.025,C.blue,C.turq,.16+.28*glow)}
+  PM(cm,0,0,0,3.4,mx(C.blue,C.w,.4*glow),1,1);PM(m,0,0,0,16,C.blue,.1+.14*glow);
+  for(let r=0;r<3;r++){const rm=Mm(m,M(0,0,0,PR.spin*(r%2?-1.2:.8)+r,1.1+r*.7,1)),rad=6+r*.85,col=[C.turq,C.vio,C.blue][r];for(let q=0;q<54;q++){const th=q/54*TAU;PM(rm,Math.cos(th)*rad,0,Math.sin(th)*rad,q%9?.26:.55,q%9?col:C.w,.45+.45*glow)}}
+  if(st<=1){const x=st===0?px0:lerp(px0,-12.6,ease(k)),pm=Mm(m,M(x,Math.sin(t*1.4)*.3,0,t*.8,.5,1));segs(pm,PC.cube,.08,ex.c,C.w,.9);for(const p of PC.lat)PM(pm,p[0],p[1],p[2],.36,ex.c,.85);PM(pm,0,0,0,6,ex.c,.14);
+    if(act){tf(m,x,3.2,0);setT(PLB.inp,'Жаңа дерек: '+ex.nm);lab(PLB.inp,_x,_y,_z,true)}}
+  if(st===2){const q=clamp(PR.t/2,0,1),q1=sm(q*2),q2=sm(q*2-1);
+    PC.lat.forEach((p,i)=>{const tr=PC.traces[i%7],cy=tr[3][1]+((i/7|0)-1.5)*.45;let x,y,z;
+      if(q<.5){x=lerp(-12.6+p[0],-16.5,q1);y=lerp(p[1],cy,q1);z=lerp(p[2],-2.2,q1)}else{const a=polyAt(tr,1-q2);x=a[0];y=a[1]+((i/7|0)-1.5)*.45*(1-q2);z=-2.2}
+      PM(m,x,y,z,.5,mx(ex.c,C.w,.4),.95*(1-sm(q2*1.2-.2)))});
+    if(act){tf(m,-17,11.5,0);setT(PLB.vec,'Вектор: '+ex.vec);lab(PLB.vec,_x,_y,_z,true)}}
+  if(st===3){const sm_=Mm(m,M(0,0,0,0,0,1));for(let i=0;i<28;i++){const ax=i*.7,th=t*1.6+i*1.3,r=4.7,x=Math.cos(th)*r,y=Math.sin(th)*r*Math.cos(ax),z=Math.sin(th)*r*Math.sin(ax);PM(sm_,x,y,z,.5,C.w,.9)}
+    for(let i=0;i<7;i++){const q=(t*.8+i*.17)%1,a=polyAt(PC.traces[i],1-q);PM(m,a[0],a[1],-2.2,.5,C.turq,.9)}}
+  if(st===4){const q=clamp(PR.t/1.4,0,1);for(let i=7;i<14;i++){const tr=PC.traces[i];for(let j=0;j<3;j++){const s=clamp(q*1.4-j*.15,0,1);if(s<=0||s>=1)continue;const a=polyAt(tr,s);PM(m,a[0],a[1],-2.2,.55,C.turq,.95)}}
+    const g=sm((PR.t-.8)/.8);LM(m,4.3,0,0,outX,0,0,.12,C.w,C.turq,.5*g);PM(m,outX,0,0,2.6*g+.01,mx(C.turq,C.w,.3),g,1);PM(m,outX,0,0,10*g,C.turq,.2*g);
+    for(let q2=0;q2<30;q2++){const th=q2/30*TAU+t;PM(m,outX,Math.cos(th)*2.6,Math.sin(th)*2.6,.25,C.w,.7*g)}
+    if(act&&PR.t>1.1){tf(m,outX,lerp(4.2,-4.2,lf),0);setT(PLB.out,ex.res+' · '+ex.conf);lab(PLB.out,_x,_y,_z,true)}}
+  if(act){tf(m,0,-12.4,0);lab(PLB.chip,_x,_y,_z,true)}
+}
+
+/* ================= ZONE 05 · RESULTS ================= */
+const ROBJ=[
+ mkObj({k:'forecast',name:'Болжау',pL:[-13,6.5,0],pP:[-6.4,8.8,0],c:C.turq,c2:C.sky,build(o){const cs=[[-1.7,-.1,1.25],[.2,.75,1.75],[2,-.1,1.15]];
+   cs.forEach((c,ci)=>{const pts=circ(c[0],c[1],c[2],44);for(let i=0;i<pts.length-1;i++){const p=pts[i],q=pts[i+1],mxp=(p[0]+q[0])/2,myp=(p[1]+q[1])/2;if(myp<-.25)continue;if(cs.some((d,di)=>di!==ci&&Math.hypot(mxp-d[0],myp-d[1])<d[2]))continue;for(const z of[.4,-.4])o.S.push(p[0],p[1],z,q[0],q[1],z)}});
+   for(const z of[.4,-.4])o.S.push(-2.95,-.25,z,3.15,-.25,z);const sun=circ(-2.5,1.8,.8,24);for(let i=0;i<sun.length-1;i++){const p=sun[i];if(cs.some(d=>Math.hypot(p[0]-d[0],p[1]-d[1])<d[2]))continue;o.F.push(p[0],p[1],-.7,sun[i+1][0],sun[i+1][1],-.7)}
+   for(let i=0;i<6;i++){const a=Math.PI*.45+i*.33,x1=-2.5+Math.cos(a)*1.15,y1=1.8+Math.sin(a)*1.15;if(cs.some(d=>Math.hypot(x1-d[0],y1-d[1])<d[2]))continue;o.F.push(x1,y1,-.7,-2.5+Math.cos(a)*1.6,1.8+Math.sin(a)*1.6,-.7)}},
+  dyn(m,t,a,o){for(let i=0;i<5;i++){const f=(t*1.3+i*.37)%1,x=-1.8+i*.9,y=-.8-f*2.4;LM(m,x,y,0,x-.22,y-.5,0,.09,C.w,o.c,(1-f)*.9*a)}}}),
+ mkObj({k:'rec',name:'Ұсыныс беру',pL:[13,6.5,0],pP:[6.4,8.8,0],c:C.blue,c2:C.vio,build(o){for(let c=0;c<3;c++)poly(o.S,rect(5.2,3.3,-c*.5,c*.55),true,-c*1.1);
+   poly(o.F,[[-.7,.9],[1.1,0],[-.7,-.9]],true,.05);const st=[];for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,r=i%2?.34:.8;st.push([2.5+Math.cos(a)*r,2.3+Math.sin(a)*r])}poly(o.F,st,true,.3)},
+  dyn(m,t,a){PM(m,2.5,2.3,.3,1.4,C.w,(.4+.4*Math.sin(t*3))*a)}}),
+ mkObj({k:'cls',name:'Жіктеу',pL:[-13,-6.5,0],pP:[-6.4,-8.8,0],c:C.vio,c2:C.turq,build(o){box(o.S,6.4,5.2,3.6);
+   for(const z of[-1.6,-.53,.53,1.6])o.F.push(-2.3,2.3,z,2.3,-2.3,z);for(const s of[-2.3,-1.15,0,1.15,2.3])o.F.push(s,-s,-1.6,s,-s,1.6);
+   o.A=[];o.B=[];for(let i=0;i<16;i++){let p=[-1.5+gs()*.5,-1.1+gs()*.45,gs()*.6];if(p[0]+p[1]>-.6){p[0]-=.8;p[1]-=.6}o.A.push(p);let q=[1.4+gs()*.5,1.1+gs()*.45,gs()*.6];if(q[0]+q[1]<.6){q[0]+=.8;q[1]+=.6}o.B.push(q)}},
+  dyn(m,t,a,o){o.A.forEach((p,i)=>PM(m,p[0],p[1]+Math.sin(t+i)*.05,p[2],.6,C.turq,.95*a,1));o.B.forEach((p,i)=>PM(m,p[0],p[1]+Math.sin(t+i)*.05,p[2],.6,C.vio,.95*a,1))}}),
+ mkObj({k:'anom',name:'Ауытқуларды анықтау',pL:[13,-6.5,0],pP:[6.4,-8.8,0],c:C.sky,c2:C.vio,build(o){o.A=[];for(let i=0;i<22;i++)o.A.push([-.9+gs()*.6,-.7+gs()*.55,gs()*.5]);o.out=[2.1,1.8,.3];
+   const[ox,oy,oz]=o.out;for(const sx of[-1,1])for(const sy of[-1,1]){o.F.push(ox+sx,oy+sy,oz,ox+sx,oy+sy*.5,oz,ox+sx,oy+sy,oz,ox+sx*.5,oy+sy,oz)}poly(o.S,rect(6.6,5.6),true,-1)},
+  dyn(m,t,a,o){o.A.forEach((p,i)=>PM(m,p[0],p[1],p[2],.5,i%3?C.blue:C.sky,.9*a,1));const[ox,oy,oz]=o.out,f=(t*.8)%1;PM(m,ox,oy,oz,1.1,mx(C.vio,C.w,.3),a,1);
+   const r=.6+f*1.3;for(let i=0;i<32;i++){const a1=i/32*TAU,a2=(i+1)/32*TAU;LM(m,ox+Math.cos(a1)*r,oy+Math.sin(a1)*r,oz,ox+Math.cos(a2)*r,oy+Math.sin(a2)*r,oz,.07,C.vio,C.vio,(1-f)*.9*a)}}})
+];
+const Z4={sel:-1,hov:-1,seen:new Set(),fb:false,fbA:0};
+ROBJ.forEach((o,i)=>{o.lb=mkLabel(o.name,'',()=>selObj(4,i))});
+Z4.fbLb=mkLabel('Кері байланыс','fbk');
+function drawZ4(t,dt,act){const zn=ZONES[4],zm=zn.m;pedestal(zm,t);Z4.fbA=lerp(Z4.fbA,Z4.fb?1:0,Math.min(1,dt*2));const any=Z4.sel>=0;
+  const cm=Mm(zm,M(0,0,-1,t*.4,.3,.72));for(const p of PC.shell)PM(cm,p[0],p[1],p[2],.26,C.sky,.65);PM(zm,0,0,-1,2.8,mx(C.blue,C.w,.4),1,1);PM(zm,0,0,-1,12,C.blue,.16);
+  ROBJ.forEach((o,i)=>{const p=l3(o.pL,o.pP,lf),sel=Z4.sel===i,hov=Z4.hov===i;o.wx=p[0];o.wy=p[1]+Math.sin(t*.8+i*1.7)*.35;o.wz=p[2];
+    LM(zm,0,0,-1,o.wx,o.wy,o.wz,.07,C.blue,o.c,.32);for(let j=0;j<6;j++){const q=(t*.32+j/6+i*.13)%1;PM(zm,lerp(0,o.wx,q),lerp(0,o.wy,q),lerp(-1,o.wz,q),.5,mx(C.w,o.c,q),.85*Math.sin(Math.PI*q))}
+    if(Z4.fbA>.01)for(let j=0;j<6;j++){const q=(t*.4+j/6+i*.21)%1;PM(zm,lerp(o.wx,0,q),lerp(o.wy,0,q)-.7,lerp(o.wz,-1,q)+.6,.6,C.vio,.95*Math.sin(Math.PI*q)*Z4.fbA)}
+    if(!sel)o.ry+=dt*.3;const sc=(sel?1.15:1)*lerp(1,.9,lf),m=Mm(zm,M(o.wx,o.wy,o.wz,Math.sin(o.ry)*.6+o.uy,o.ux,sc));drawObj(m,o,any&&!sel?.3:1,sel||hov);
+    if(act){tf(zm,o.wx,o.wy,o.wz);picks.push({x:_x,y:_y,z:_z,r:4*sc,id:'r'+i,fn:()=>selObj(4,i)});tf(zm,o.wx,o.wy-4.6*sc,o.wz);lab(o.lb,_x,_y,_z,!any||sel)}});
+  if(Z4.fbA>.01)for(let j=0;j<14;j++){const q=(t*.3+j/14)%1;PM(zm,0,lerp(0,RY,q),lerp(-1,-(RR-RAD),q),.65,C.vio,.95*Math.sin(Math.PI*q)*Z4.fbA)}
+  if(act){tf(zm,0,-4.4,-1);lab(Z4.fbLb,_x,_y,_z,Z4.fb&&!any)}
+}
+const ZDRAW=[drawZ0,drawZ1,drawZ2,drawZ3,drawZ4];
+const ZLB=['01 Деректер','02 Нейрондық желі','03 Оқыту','04 Өңдеу','05 Нәтиже'].map(s=>mkLabel(s,'big'));
+const FBLB=mkLabel('Кері байланыс','fbk');
+
+/* ================= app state ================= */
+const ZK=['data','network','training','processing','results'];
+let mode='intro',cur=-1,tw=null,cardOpen=false,lastIn=-10,free={x0:0,y0:0,x1:cw,y1:ch},tsx=0,tsy=0;
+const visited=new Set();
+const panel=$('#panel'),card=$('#card'),finalEl=$('#final'),intro=$('#intro');
+
+/* ================= views ================= */
+const ZD=[{hw:21,hh:12.5,hwP:11,hhP:15,yaw:0,pitch:.12,dep:6},{hw:21,hh:7.5,hwP:8,hhP:21,yaw:-.62,pitch:.2,yawP:-.35,pitchP:.32,dep:8},
+  {hw:16,hh:6.5,hwP:6.5,hhP:16,yaw:-.5,pitch:.16,yawP:-.3,pitchP:.3,dep:6},{hw:24,hh:11,hwP:11.5,hhP:22,yaw:-.18,pitch:.1,dep:6},{hw:19.5,hh:11,hwP:10.5,hhP:13,yaw:0,pitch:.1,dep:5}];
+function fitDist(hw,hh){const fr=Math.tan(BF*Math.PI/360),fw=Math.max(.2,(free.x1-free.x0)/cw),fh=Math.max(.2,(free.y1-free.y0)/ch),a=cw/ch;return Math.max(hw/(fr*a*fw),hh/(fr*fh))}
+function zoneView(i){const z=ZONES[i],d=ZD[i];let tx=z.x,ty=0,tz=z.z,hw=lerp(d.hw,d.hwP,lf),hh=lerp(d.hh,d.hhP,lf);
+  if(i===0&&Z0.sel>=0){const o=DOBJ[Z0.sel];tf(z.m,o.wx,o.wy,o.wz);tx=_x;ty=_y;tz=_z;hw=hh=5.8}
+  if(i===4&&Z4.sel>=0){const o=ROBJ[Z4.sel];tf(z.m,o.wx,o.wy,o.wz);tx=_x;ty=_y;tz=_z;hw=hh=6}
+  if(i===1&&NS.focus>=0){tf(Z1m,[-18,0,18][NS.focus],0,0);tx=_x;ty=_y;tz=_z;const a=NS.focus===1?12:6.5;hw=lerp(a,8.5,lf);hh=lerp(8.5,a,lf)}
+  const dist=fitDist(hw,hh)+d.dep;
+  return{tx,ty,tz,yaw:z.phi+lerp(d.yaw,d.yawP??d.yaw,lf),pitch:lerp(d.pitch,d.pitchP??d.pitch,lf),dist,fov:BF,fn:dist+25,ff:dist+165}}
+function viewFn(){
+  if(mode==='zone')return zoneView(cur);
+  if(mode==='final'){const r=RR+10+28*lf,p=.8;return{tx:0,ty:-3,tz:0,yaw:T*.035,pitch:p,dist:fitDist(r,r*Math.sin(p)+18)*.95,fov:BF,fn:260,ff:1500}}
+  const d=fitDist(15.5,13.5)+6;return{tx:0,ty:.8,tz:0,yaw:0,pitch:.06,dist:d,fov:BF,fn:d+10,ff:d+105};
+}
+function fly(dur,kind,o){tw=Object.assign({t0:T,dur:RM?Math.min(dur,1):dur,kind,from:Object.assign({},cam),c:Object.assign({},ctl)},o||{})}
+const KEYS=['ty','pitch','dist','fov','fn','ff'];
+function camUpdate(dt){const v=viewFn();
+  if(tw){const k=clamp((T-tw.t0)/tw.dur,0,1),e=ease(k),f=tw.from,r0=Math.hypot(f.tx,f.tz),r1=Math.hypot(v.tx,v.tz);
+    if(tw.kind==='arc'&&r0>20&&r1>20){const a0=Math.atan2(f.tz,f.tx),a1=Math.atan2(v.tz,v.tx),r=lerp(r0,r1,e),a=a0+wrapA(a1-a0)*e;cam.tx=Math.cos(a)*r;cam.tz=Math.sin(a)*r}
+    else{cam.tx=lerp(f.tx,v.tx,e);cam.tz=lerp(f.tz,v.tz,e)}
+    for(const q of KEYS)cam[q]=lerp(f[q],v[q],e);
+    const s=Math.sin(Math.PI*e);cam.ty+=s*(tw.lift||0);cam.dist+=s*(tw.pull||0);cam.fov+=s*(tw.warp||0);cam.yaw=f.yaw+wrapA(v.yaw-f.yaw)*e;
+    ctl.yaw=lerp(tw.c.yaw,0,e);ctl.pitch=lerp(tw.c.pitch,0,e);ctl.zoom=lerp(tw.c.zoom,1,e);ctl.vy=ctl.vp=0;
+    if(k>=1)tw=null;
+  }else{const s=1-Math.exp(-dt*4);cam.tx=lerp(cam.tx,v.tx,s);cam.tz=lerp(cam.tz,v.tz,s);for(const q of KEYS)cam[q]=lerp(cam[q],v[q],s);cam.yaw+=wrapA(v.yaw-cam.yaw)*s;
+    if(ptr.size===0){ctl.yaw+=ctl.vy;ctl.pitch+=ctl.vp;ctl.vy*=.92;ctl.vp*=.92}}
+  const s2=1-Math.exp(-dt*5);cam.sx=lerp(cam.sx,tsx,s2);cam.sy=lerp(cam.sy,tsy,s2);
+  ctl.pitch=clamp(ctl.pitch,-1.2-cam.pitch,1.32-cam.pitch);
+  const idle=RM?0:clamp((T-lastIn-2.5)/3,0,1),sway=Math.sin(T*.17)*.06*idle;
+  buildMats(cam.yaw+ctl.yaw+sway,cam.pitch+ctl.pitch+Math.sin(T*.13)*.02*idle,cam.dist*ctl.zoom);
+}
+
+/* ================= layout of the free (unobscured) area ================= */
+function layoutFree(){cw=innerWidth;ch=innerHeight;const top=62,desk=cw>=900;let x0=0,y0=top,x1=cw,y1=ch;
+  if(mode==='intro'){const r=intro.getBoundingClientRect();y1=Math.max(top+160,r.top+8)}
+  else if(mode==='zone'){const r=panel.getBoundingClientRect();if(desk)x0=r.right+6;else y1=r.top}
+  else if(mode==='final'){y1=finalEl.getBoundingClientRect().top}
+  const fa=(x1-x0)/Math.max(1,y1-y0);lfT=fa<1.05?1:0;
+  if(mode==='zone'&&cardOpen){const c=card.getBoundingClientRect();if(desk)x1=c.left-6;else y1=Math.min(y1,c.top)}
+  if(x1-x0<160){x0=0;x1=cw}if(y1-y0<140){y0=top;y1=ch}
+  const gb=gLayout(x0,x1,y0,y1,desk);if(gb){if(gb.top<(y0+y1)/2)y0=Math.max(y0,gb.bottom+4);else y1=Math.min(y1,gb.top-4);if(y1-y0<140){y0=top;y1=ch}}
+  free={x0,y0,x1,y1};tsx=(x0+x1)/cw-1;tsy=1-(y0+y1)/ch;
+}
+let lfT=0;
+function resize(){cw=innerWidth;ch=innerHeight;cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);layoutFree()}
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));
+
+/* ================= input ================= */
+const ptr=new Map();let pinch=0,tap=null;
+const pdist=()=>{const v=[...ptr.values()];return Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])||1};
+function grabbed(){if(mode!=='zone')return null;if(cur===0&&Z0.sel>=0)return DOBJ[Z0.sel];if(cur===4&&Z4.sel>=0)return ROBJ[Z4.sel];return null}
+function rotate(dx,dy){if(tw)return;const o=grabbed();if(o){o.uy+=dx*.012;o.ux=clamp(o.ux+dy*.01,-1.2,1.2);return}
+  const s=coarse?.0075:.0055;ctl.yaw-=dx*s;ctl.pitch+=dy*s*.8;ctl.vy=-dx*s*.45;ctl.vp=dy*s*.35}
+cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,[e.clientX,e.clientY]);lastIn=T;
+  if(ptr.size===1)tap={x:e.clientX,y:e.clientY,t:performance.now(),m:0};else{tap=null;if(ptr.size===2)pinch=pdist()}});
+cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p){if(e.pointerType==='mouse')hover(e.clientX,e.clientY);return}
+  const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;lastIn=T;
+  if(ptr.size===1){if(tap){tap.m+=Math.abs(dx)+Math.abs(dy);if(tap.m<7)return}rotate(dx,dy)}
+  else if(ptr.size===2){const d=pdist();if(pinch>0)ctl.zoom=clamp(ctl.zoom*pinch/d,.4,1.8);pinch=d}});
+const pup=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);
+  if(tap&&tap.m<9&&performance.now()-tap.t<650&&ptr.size===0&&e.type==='pointerup')doTap(e.clientX,e.clientY);
+  tap=null;pinch=ptr.size===2?pdist():0};
+cv.addEventListener('pointerup',pup);cv.addEventListener('pointercancel',pup);
+cv.addEventListener('wheel',e=>{e.preventDefault();ctl.zoom=clamp(ctl.zoom*Math.exp(e.deltaY*.0012),.4,1.8);lastIn=T},{passive:false});
+function pick(x,y){let best=null,bs=1e9;for(const p of picks){const s=proj(p.x,p.y,p.z);if(!s)continue;const r=Math.max(coarse?26:18,p.r*s.s),d=Math.hypot(s.x-x,s.y-y);if(d<r){const sc=d/r+s.d*.002;if(sc<bs){bs=sc;best=p}}}return best}
+function doTap(x,y){const p=pick(x,y);if(p)p.fn();else if(cardOpen)closeCard()}
+function hover(x,y){const p=pick(x,y),id=p?p.id:'';Z0.hov=id[0]==='d'?+id.slice(1):-1;Z4.hov=id[0]==='r'?+id.slice(1):-1;cv.style.cursor=p?'pointer':'grab'}
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;
+  if(e.key==='Escape'){closeCard();return}
+  if(mode==='zone'&&e.key==='ArrowRight'&&!e.target.closest('.seg,.samples')){nextZ()}
+  if(mode==='zone'&&e.key==='ArrowLeft'&&!e.target.closest('.seg,.samples')){prevZ()}});
+
+/* ================= sound (off by default) ================= */
+const SND={ctx:null,on:false,g:null};
+const ICO_SND_OFF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>';
+const ICO_SND_ON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>';
+function sndToggle(){try{if(!SND.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A){toast('Бұл құрылғыда дыбыс қолжетімсіз');return}const c=new A();SND.ctx=c;const g=c.createGain();g.gain.value=0;g.connect(c.destination);SND.g=g;
+    const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=650;f.Q.value=.7;f.connect(g);
+    [[110,'sine',.5],[164.81,'sine',.3],[220.6,'triangle',.1],[329.63,'sine',.07]].forEach(([fr,ty,v])=>{const o=c.createOscillator();o.type=ty;o.frequency.value=fr;const og=c.createGain();og.gain.value=v;o.connect(og);og.connect(f);o.start()});
+    const l=c.createOscillator();l.frequency.value=.07;const lg=c.createGain();lg.gain.value=300;l.connect(lg);lg.connect(f.frequency);l.start()}
+  SND.on=!SND.on;if(SND.ctx.state==='suspended')SND.ctx.resume();SND.g.gain.setTargetAtTime(SND.on?.07:0,SND.ctx.currentTime,.4);
+  const b=$('#snd');b.setAttribute('aria-pressed',SND.on);b.setAttribute('aria-label',SND.on?'Дыбысты өшіру':'Дыбысты қосу');b.innerHTML=SND.on?ICO_SND_ON:ICO_SND_OFF;if(SND.on)blip(520)}catch(e){toast('Дыбысты қосу мүмкін болмады')}}
+function blip(f){if(!SND.on||!SND.ctx)return;f=f||660;const c=SND.ctx,o=c.createOscillator(),g=c.createGain(),n=c.currentTime;o.type='sine';o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f*1.5,n+.15);
+  g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.05,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+.35);o.connect(g);g.connect(c.destination);o.start(n);o.stop(n+.4)}
+$('#snd').innerHTML=ICO_SND_OFF;$('#snd').addEventListener('click',sndToggle);
+
+/* ================= small UI helpers ================= */
+let toastT=0;function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
+const hintSeen=new Set();let hintT=0;
+const HINTS=coarse?['Объектіні бас · Саусақпен айналдыр','Желіні 360° айналдыр · Нейронды бас','«Оқытуды бастау» батырмасын бас','«Келесі қадам» арқылы бақыла','Нысанды бас · Екі саусақпен жақындат']
+  :['Объектіні бас · Сүйреп айналдыр','Желіні 360° айналдыр · Дөңгелекпен жақындат · Нейронды бас','«Оқытуды бастау» батырмасын бас','«Келесі қадам» арқылы біртіндеп бақыла','Нысанды басып, мысалды көр'];
+function showHint(i){if(hintSeen.has(i)||G.on||!gbox.hidden)return;hintSeen.add(i);const h=$('#hint');h.textContent=HINTS[i];setTimeout(()=>h.classList.add('on'),900);clearTimeout(hintT);hintT=setTimeout(()=>h.classList.remove('on'),6000)}
+function setHash(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}}
+
+const ICON={
+ text:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 11h6M9 15h6M9 19h4"/>',
+ image:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="9.5" r="1.5"/>',
+ sound:'<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>',
+ video:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>',
+ num:'<path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/>',
+ neuron:'<circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6M5.6 5.6l4.3 4.3M14.1 14.1l4.3 4.3"/>',
+ forecast:'<path d="M7 18h10a4 4 0 000-8 6 6 0 00-11.3 2A3 3 0 007 18z"/>',
+ rec:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
+ cls:'<path d="M12 3v18"/><circle cx="6.5" cy="8" r="2"/><circle cx="6.5" cy="16" r="2"/><rect x="15.5" y="6" width="4" height="4"/><rect x="15.5" y="14" width="4" height="4"/>',
+ anom:'<circle cx="6" cy="15" r="1.5"/><circle cx="9.5" cy="18" r="1.5"/><circle cx="5" cy="19.5" r="1.2"/><circle cx="17" cy="7" r="2.5"/><path d="M17 1.8v1.6M17 10.6v1.6M11.8 7h1.6M20.6 7h1.6"/>'};
+const svgI=k=>`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+
+/* ================= info card ================= */
+const INFO={
+ text:{t:'Мәтін',b:'Кітаптар, мақалалар, хабарламалар, сайттардағы жазбалар. Мәтін арқылы жасанды интеллект сөздердің мағынасын, сөйлемнің құрылымын және сөздердің бір-бірімен байланысын үйренеді.',ex:'Аудармашы бағдарламалар мен чат-боттар миллиондаған мәтіннен үйренеді.'},
+ image:{t:'Кескін',b:'Кескін — жасанды интеллектке нысандарды, түстерді және пішіндерді тануды үйренуге көмектеседі.',ex:'Телефон камерасы фотодағы адамның бетін тауып, фокусты соған бағыттайды.'},
+ sound:{t:'Дыбыс',b:'Сөйлеу, музыка, айналадағы шу. Дыбыс толқыны сандар тізбегі ретінде жазылады, ал жасанды интеллект осы сандардан дауыс пен сөздерді ажыратуды үйренеді.',ex:'Дауыстық көмекші сенің айтқаныңды мәтінге айналдырады.'},
+ video:{t:'Бейне',b:'Бейне — бірінен кейін бірі жылдам ауысатын кескіндер тізбегі. Ол жасанды интеллектке қозғалысты және оқиғалардың ретін түсінуге көмектеседі.',ex:'Спорттық трансляцияда доптың қозғалысы автоматты түрде қадағаланады.'},
+ num:{t:'Сандар',b:'Өлшемдер, кестелер, бағалар, температура. Сандық деректерден жасанды интеллект заңдылықтар мен өзгеріс үрдістерін табады.',ex:'Дүкен өткен айлардағы сатылым сандарына қарап, қай тауарды көбірек әкелу керегін болжайды.'},
+ forecast:{t:'Болжау',b:'Модель өткен деректердегі заңдылықтарға сүйеніп, болашақта не болуы мүмкін екенін болжайды.',ex:'Ауа райын болжау: жасанды интеллект көп жылғы температура, қысым, ылғалдылық және жел деректерін талдап, ертеңгі ауа райын болжайды.'},
+ rec:{t:'Ұсыныс беру',b:'Модель сенің не ұнататыныңды бұрынғы әрекеттеріңе қарап анықтайды да, саған қызықты болуы мүмкін нәрсені ұсынады.',ex:'Сен ғарыш туралы бірнеше бейне көрдің — платформа саған ұқсас тақырыптағы жаңа бейнелерді ұсынады.'},
+ cls:{t:'Жіктеу',b:'Модель нысанды белгілеріне қарап, бірнеше топтың біріне жатқызады.',ex:'Суреттегі мысық пен итті ажырату: модель құлақтың пішініне, тұмсыққа, жүнге қарап, суретті «мысық» немесе «ит» тобына жатқызады.'},
+ anom:{t:'Ауытқуларды анықтау',b:'Модель қалыпты жағдайдың қандай болатынын үйреніп, одан қатты ерекшеленетін оқиғаны байқайды.',ex:'Әдеттен тыс банк операциясы: клиент әдетте өз қаласында шағын сатып алу жасайды. Түнде басқа елден үлкен төлем өтсе, жүйе оны күдікті деп белгілеп, тексеруге жібереді.'}};
+function showCard(o){$('#cic').innerHTML=svgI(o.ic);$('#ck').textContent=o.kick||'';$('#ch').textContent=o.title;$('#cb').textContent=o.body;
+  const ex=$('#cex');ex.innerHTML='';if(o.html){ex.innerHTML=o.html}else if(o.ex){const b=document.createElement('b');b.textContent=o.exl||'Мысал';ex.appendChild(b);ex.appendChild(document.createTextNode(o.ex))}
+  $('#chint').textContent=o.hint||'';card.hidden=false;cardOpen=true;requestAnimationFrame(()=>{card.classList.add('on');layoutFree()})}
+function closeCard(){if(!cardOpen&&Z0.sel<0&&Z4.sel<0&&NS.sel<0)return;cardOpen=false;card.classList.remove('on');setTimeout(()=>{if(!cardOpen)card.hidden=true},350);
+  for(const o of DOBJ.concat(ROBJ)){o.uy=0;o.ux=0}Z0.sel=-1;Z4.sel=-1;NS.sel=-1;refresh();layoutFree()}
+$('#cx').addEventListener('click',closeCard);
+function selObj(z,i){if(mode!=='zone'||cur!==z)return;const G=z===0?Z0:Z4,O=z===0?DOBJ:ROBJ,o=O[i],inf=INFO[o.k];if(G.sel===i)return;
+  for(const q of O){q.uy=0;q.ux=0}G.sel=i;G.seen.add(i);
+  showCard({ic:o.k,kick:z===0?'Дерек түрі · '+(i+1)+' / 5':'ЖИ міндеті · '+(i+1)+' / 4',title:inf.t,body:inf.b,ex:inf.ex,exl:z===0?'Мысал':'Өмірден мысал',hint:coarse?'Объектіні саусақпен айналдырып көр.':'Объектіні тышқанмен сүйреп айналдырып көр.'});
+  blip(600+i*60);refresh()}
+function neuronCard(k){const n=NN[k],l=NETL[n.l],idx=k-l.i0+1;NS.sel=k;let body,html;
+  if(n.l===0){const s=SAMPLES[NS.sample];body=`Бұл нейрон 3×3 суреттің ${idx}-пикселін қабылдайды. Пиксель ашық болса — 1, қараңғы болса — 0.`;html=`<b>Қазіргі сурет «${s.sym}»</b>Бұл пиксельдің мәні: ${s.px[idx-1]}`}
+  else if(n.l<4){body=`Нейрон алдыңғы қабаттың ${n.inE.length} нейронынан сигнал алады. Әр сигналды өз салмағына көбейтіп, бәрін қосады, содан кейін белсендіру функциясы арқылы шешеді: сигналды әрі қарай күшті немесе әлсіз жібереді.`;
+    html=`<div class="formula">y = f(w₁x₁ + w₂x₂ + … + b)</div><p class="mini">x — кіріс сигналдары, w — байланыс салмақтары, b — ығысу, f — белсендіру функциясы. Қазіргі белсенділік: ${n.act.toFixed(2)}</p>`}
+  else{body=`Бұл нейрон «${OUTSYM[idx-1]}» жауабына сәйкес келеді. Оның мәні модельдің осы жауапқа қаншалықты сенімді екенін көрсетеді.`;html=NS.acts&&NS.fp&&NS.fp.done?`<b>Соңғы жіберу</b>Сенімділік: ${Math.round(NS.acts[k]*100)}%`:'<b>Кеңес</b>«Ақпаратты жіберу» батырмасын басып, мәнін көр.'}
+  showCard({ic:'neuron',kick:l.nm+' · №'+idx+' нейрон',title:'Нейрон',body,html});blip(700)}
+
+/* ================= panel content wiring ================= */
+$('#dchips').innerHTML=DOBJ.map((o,i)=>`<button class="chip" data-i="${i}">${o.name}</button>`).join('');
+$('#rchips').innerHTML=ROBJ.map((o,i)=>`<button class="chip" data-i="${i}">${o.name}</button>`).join('');
+$$('#dchips .chip').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;Z0.sel===i?closeCard():selObj(0,i)}));
+$$('#rchips .chip').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;Z4.sel===i?closeCard():selObj(4,i)}));
+function refresh(){
+  $$('#dchips .chip').forEach((b,i)=>{b.classList.toggle('on',Z0.sel===i);b.classList.toggle('seen',Z0.seen.has(i))});
+  $$('#rchips .chip').forEach((b,i)=>{b.classList.toggle('on',Z4.sel===i);b.classList.toggle('seen',Z4.seen.has(i))});
+  DOBJ.forEach((o,i)=>{o.lb.classList.toggle('on',Z0.sel===i);o.lb.classList.toggle('seen',Z0.seen.has(i))});
+  ROBJ.forEach((o,i)=>{o.lb.classList.toggle('on',Z4.sel===i);o.lb.classList.toggle('seen',Z4.seen.has(i))});
+  $('#dprog').textContent=Z0.seen.size+' / 5';$('#dmeter').style.width=Z0.seen.size/5*100+'%';
+  $('#rprog').textContent=Z4.seen.size+' / 4';$('#rmeter').style.width=Z4.seen.size/4*100+'%';
+  $$('#map button').forEach((b,i)=>{b.classList.toggle('on',mode==='zone'&&cur===i);b.classList.toggle('done',visited.has(i));b.setAttribute('aria-current',mode==='zone'&&cur===i?'step':'false')});
+}
+/* network */
+const LTXT=['Желі үш бөліктен тұрады. Қабатты таңдап, оның қызметін біл. Түстерге назар аудар: бирюза — кіріс, көк — жасырын қабаттар, күлгін — шығыс.',
+  'Кіріс қабаты деректерді қабылдайды. Біздің мысалда 9 нейрон бар: әрқайсысы 3×3 суреттің бір пикселін алады. Ашық пиксель — 1, қараңғы пиксель — 0.',
+  'Жасырын қабаттар — желінің «ойлайтын» бөлігі. Әр нейрон алдыңғы қабаттан келген сандарды салмақтарға көбейтіп, қосады да, әрі қарай жібереді. Алғашқы қабаттар қарапайым белгілерді (сызықтарды), келесілері күрделірек белгілерді (пішіндерді) табады.',
+  'Шығыс қабаты жауап береді. Әр нейрон бір нұсқаға сәйкес келеді: «+», «×» немесе «□». Ең жарық нейрон — модельдің ең сенімді жауабы.'];
+$('#ltext').textContent=LTXT[0];
+$$('#lseg button').forEach(b=>b.addEventListener('click',()=>{NS.focus=+b.dataset.l;$$('#lseg button').forEach(x=>x.classList.toggle('on',x===b));$('#ltext').textContent=LTXT[NS.focus+1];if(cardOpen)closeCard();blip(560)}));
+const pix=px=>`<svg width="34" height="34" viewBox="0 0 3.4 3.4" aria-hidden="true">${px.map((v,i)=>`<rect x="${(i%3)*1.15}" y="${((i/3)|0)*1.15}" width="1" height="1" rx=".15" fill="${v?'#172B50':'#dfe5f1'}"/>`).join('')}</svg>`;
+$('#samples').innerHTML=SAMPLES.map((s,i)=>`<button data-i="${i}" class="${i?'':'on'}" aria-label="${s.nm}">${pix(s.px)}<span>${s.nm} «${s.sym}»</span></button>`).join('');
+$('#nout').innerHTML=OUTSYM.map(s=>`<div class="bar"><span>${s}</span><i><b></b></i><em>—</em></div>`).join('');
+$$('#samples button').forEach(b=>b.addEventListener('click',()=>{if(NS.fp&&!NS.fp.done)return;NS.sample=+b.dataset.i;NS.acts=null;NS.fp=null;$$('#samples button').forEach(x=>x.classList.toggle('on',x===b));netClear();blip(500)}));
+function netClear(){$$('#nout .bar').forEach(r=>{r.querySelector('b').style.width='0';r.querySelector('em').textContent='—'});$('#nres').textContent='';NOUTLB.forEach((e,j)=>setT(e,OUTSYM[j]))}
+function sendInfo(){if(NS.fp&&!NS.fp.done)return;if(cardOpen)closeCard();NS.acts=computeActs(SAMPLES[NS.sample]);NN.forEach(n=>{n._f=0});NS.fp={t0:T,done:false};netClear();$('#send').disabled=true;$('#nres').textContent='Сигнал қабаттар арқылы өтіп жатыр…';blip(440)}
+function netResult(){const s=SAMPLES[NS.sample];$$('#nout .bar').forEach((r,j)=>{r.querySelector('b').style.width=s.pr[j]*100+'%';r.querySelector('em').textContent=Math.round(s.pr[j]*100)+'%'});
+  NOUTLB.forEach((e,j)=>setT(e,OUTSYM[j]+'  '+Math.round(s.pr[j]*100)+'%'));const best=s.pr.indexOf(Math.max(...s.pr));
+  $('#nres').textContent=`Желінің жауабы: «${OUTSYM[best]}» — ${Math.round(s.pr[best]*100)}%`;$('#send').disabled=false;blip(880)}
+$('#send').addEventListener('click',sendInfo);
+/* training */
+function trUI(){$$('#tsteps li').forEach((li,i)=>{li.classList.toggle('on',TR.ph===i);li.classList.toggle('ok',TR.done||(TR.ph>i))});
+  $('#tep').textContent=(TR.done?EPOCHS:TR.run||TR.ph>=0?TR.ep+1:TR.ep)+' / '+EPOCHS;
+  const last=TR.errs[TR.errs.length-1];$('#terr').textContent=last!=null?last.toFixed(2):'—';
+  const tp=$('#tpred');if(TR.done||TR.ph>=2||TR.errs.length){const pc=1-errAt(TR.done?EPOCHS-1:TR.ep);tp.textContent=(pc>=.5?'Мысық ':'Ит ')+Math.round(Math.max(pc,1-pc)*100)+'%';tp.className=pc>=.5?'good':'bad'}else{tp.textContent='—';tp.className=''}
+  $('#tline').setAttribute('points',TR.errs.map((e,i)=>`${(i/(EPOCHS-1)*300).toFixed(1)},${(70-e/.72*66).toFixed(1)}`).join(' '));
+  $('#tgo').textContent=TR.run?'Кідірту':TR.done?'Қайта оқыту':TR.ph>=0||TR.ep>0?'Жалғастыру':'Оқытуды бастау';
+  $('#tres').textContent=TR.done?`Оқыту аяқталды: қате ${TR.errs[0].toFixed(2)}-ден ${TR.errs[TR.errs.length-1].toFixed(2)}-ге дейін азайды. Модель енді мысықты дұрыс таниды.`:TR.ph===0&&TR.ep===0?'Модель әзірге кездейсоқ салмақтармен жұмыс істейді…':''}
+function trReset(){Object.assign(TR,{run:false,ep:0,ph:-1,pt:0,p:0,p0:0,errs:[],done:false});trUI()}
+$('#tgo').addEventListener('click',()=>{if(TR.done)trReset();TR.run=!TR.run;trUI();blip(TR.run?620:420)});
+$('#treset').addEventListener('click',()=>{trReset();blip(400)});
+/* processing */
+$('#pchips').innerHTML=PEX.map((p,i)=>`<button class="chip${i?'':' on'}" data-i="${i}">${p.nm}</button>`).join('');
+$$('#pchips .chip').forEach(b=>b.addEventListener('click',()=>{PR.ex=+b.dataset.i;PR.st=0;PR.t=0;PR.auto=false;$$('#pchips .chip').forEach(x=>x.classList.toggle('on',x===b));procUI();blip(500)}));
+function procNext(){if(PR.st>=4){PR.st=0;PR.t=0}else{PR.st++;PR.t=0}PR.at=0;procUI();blip(520+PR.st*80)}
+function procUI(){$$('#psteps li').forEach((li,i)=>{li.classList.toggle('on',PR.st-1===i);li.classList.toggle('ok',i<PR.st-1)});const ex=PEX[PR.ex];$('#pdesc').textContent=ex.desc;
+  $('#pnext').textContent=PR.st===0?'Деректі жіберу':PR.st>=4?'Қайтадан':'Келесі қадам';$('#pauto').textContent=PR.auto?'Тоқтату':'Автоматты';
+  const r=$('#pres');if(PR.st===4){r.hidden=false;r.innerHTML='';const b=document.createElement('b');b.textContent=ex.res+' — '+ex.conf;const s=document.createElement('small');s.textContent='Модель жауапты үйренген заңдылықтарына сүйеніп берді. Бұл — болжам, оны тексеру адамның қолында.';r.append(b,s)}else r.hidden=true}
+$('#pnext').addEventListener('click',()=>{PR.auto=false;procNext()});
+$('#pauto').addEventListener('click',()=>{PR.auto=!PR.auto;PR.at=2;if(PR.auto&&PR.st>=4){PR.st=0;PR.t=0}procUI()});
+/* results feedback */
+$('#fb').addEventListener('click',()=>{Z4.fb=!Z4.fb;$('#fbt').hidden=!Z4.fb;$('#fb').textContent=Z4.fb?'Кері байланысты жасыру':'Кері байланысты көрсету';blip(Z4.fb?760:420)});
+
+/* ================= navigation ================= */
+function updatePanel(){$$('.zp').forEach(s=>s.classList.toggle('on',+s.dataset.z===cur));$('#pcount').textContent=String(cur+1).padStart(2,'0')+' / 05';
+  $('#prev').textContent=cur===0?'Басты бет':'Артқа';$('#next').textContent=cur===4?'Қорытынды':'Келесі аймақ';$('#pbody').scrollTop=0}
+function resetSub(){if(cardOpen||Z0.sel>=0||Z4.sel>=0||NS.sel>=0)closeCard();NS.focus=-1;$$('#lseg button').forEach(x=>x.classList.toggle('on',x.dataset.l==='-1'));$('#ltext').textContent=LTXT[0];PR.auto=false;TR.run=false;trUI();procUI()}
+function go(i,snap){if(mode==='zone'&&cur===i)return;const from=mode,prev=cur;resetSub();mode='zone';cur=i;visited.add(i);
+  intro.classList.add('gone');finalEl.classList.remove('on');setTimeout(()=>{if(mode!=='final')finalEl.hidden=true},500);panel.classList.remove('off');
+  updatePanel();refresh();setHash(ZK[i]);layoutFree();requestAnimationFrame(layoutFree);
+  if(snap){Object.assign(cam,viewFn());tw=null}
+  else if(from==='intro'&&i===0)fly(3.6,'dive',{warp:26});
+  else if(from==='zone'){const da=Math.abs(wrapA(ZONES[i].a-ZONES[prev].a));fly(1.6+da*.6,'arc',{lift:7,pull:22})}
+  else fly(2.8,'arc',{lift:10});
+  gEnter(from==='intro'&&i===0?'start':'z'+i,from,snap);showHint(i);blip(480+i*60)}
+function goIntro(){resetSub();gLeave();mode='intro';cur=-1;panel.classList.add('off');intro.classList.remove('gone');finalEl.classList.remove('on');finalEl.hidden=true;refresh();setHash('');layoutFree();fly(2.8,'arc',{lift:6});blip(400)}
+function goFinal(){resetSub();mode='final';cur=-1;panel.classList.add('off');intro.classList.add('gone');finalEl.hidden=false;requestAnimationFrame(()=>{finalEl.classList.add('on');layoutFree()});refresh();setHash('final');layoutFree();fly(3.4,'arc',{lift:20});gEnter('final','zone');blip(900)}
+function nextZ(){if(cur<4)go(cur+1);else goFinal()}
+function prevZ(){if(cur>0)go(cur-1);else goIntro()}
+$('#start').addEventListener('click',()=>{gStartGesture();go(0)});
+$('#next').addEventListener('click',nextZ);$('#prev').addEventListener('click',prevZ);
+$$('#map button').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.z)));
+$('#home').addEventListener('click',()=>{if(mode!=='intro')goIntro()});
+$('#again').addEventListener('click',()=>{Z0.seen.clear();Z4.seen.clear();visited.clear();trReset();PR.st=0;PR.t=0;NS.acts=null;NS.fp=null;netClear();Z4.fb=false;$('#fbt').hidden=true;$('#fb').textContent='Кері байланысты көрсету';hintSeen.clear();refresh();go(0)});
+$('#tohome').addEventListener('click',goIntro);
+$('#grab').addEventListener('click',()=>{const m=panel.classList.toggle('min');$('#grab').setAttribute('aria-expanded',!m);setTimeout(layoutFree,60)});
+function route(snap){const h=location.hash.slice(1),i=ZK.indexOf(h);if(i>=0)go(i,snap);else if(h==='final'){if(mode!=='final')goFinal()}else if(mode!=='intro')goIntro()}
+addEventListener('hashchange',()=>route(false));
+if('ResizeObserver' in window){const ro=new ResizeObserver(()=>layoutFree());[panel,card,finalEl,intro].forEach(e=>ro.observe(e))}
+
+/* ================= main loop ================= */
+let last=performance.now(),frames=0,slow=0,lost=false;
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true});
+cv.addEventListener('webglcontextrestored',()=>{try{REN=mkGL(cv)||REN;lost=false}catch(e){}});
+function frame(ts){requestAnimationFrame(frame);const dt=Math.min(.05,Math.max(0,(ts-last)/1000));last=ts;T+=dt;frames++;fid++;
+  if(frames%12===0)layoutFree();lf=lerp(lf,lfT,Math.min(1,dt*4));if(Math.abs(lf-lfT)<.002)lf=lfT;
+  camUpdate(dt);gTick();pn=0;ln=0;picks=[];
+  if(mode==='intro'){const p=proj(0,0,0);bgC=p?[p.x/cw*2-1,1-p.y/ch*2]:[0,.1]}else bgC=[cam.sx*.9,cam.sy*.9+.05];
+  drawSky(T);
+  if(inView(0,0,0,26))BR.draw(T,dt,1);
+  if(tw&&tw.kind==='dive'){const v=Math.sin(Math.PI*clamp((T-tw.t0)/tw.dur,0,1));if(v>.01)TUN.draw(T,v)}
+  drawRail(T,dt,mode==='final',Z4.fb);
+  for(let i=0;i<5;i++){const z=ZONES[i];if(inView(z.x,0,z.z,40))ZDRAW[i](T,dt,mode==='zone'&&cur===i&&!tw)}
+  if(mode==='final'){ZONES.forEach((z,i)=>lab(ZLB[i],z.x,20,z.z,true));const a=ZONES[4].a+TAU/10;lab(FBLB,Math.cos(a)*RR,RY+4,Math.sin(a)*RR,true)}
+  if(!lost)REN.draw();labEnd();
+  if(mode==='zone'&&!tw&&frames>90){slow=lerp(slow,dt,.05);if(frames%120===0&&slow>1/32&&dpr>1){dpr=1;resize()}}
+}
+
+/* ================= AUDIO GUIDE · Web Speech API (kk-KZ) =================
+   Narration is synthesised on the device: no audio files, no paid API.
+   Speaks one sentence per utterance (avoids Chrome's ~15 s cut-off and lets subtitles follow precisely). */
+const SS=('speechSynthesis' in window)?window.speechSynthesis:null,SU=window.SpeechSynthesisUtterance||null;
+const GNAME={intro:'Кіріспе',welcome:'Саяхаттың басы',z0:'01 · Деректер әлемі',z1:'02 · Нейрондық желі',z2:'03 · Модельді оқыту',z3:'04 · Ақпаратты өңдеу',z4:'05 · Нәтижелер кеңістігі',final:'Қорытынды'};
+const GTX={
+ intro:[{t:'Сәлем, зерттеуші! Мен — сенің виртуалды гидің.'},{t:'Алдыңда цифрлық ми: ол мыңдаған жарық нейрон мен байланыстан құралған.'},{t:'Оны саусақпен айналдырып көр.'},{t:'Ал дайын болсаң, «Саяхатты бастау» батырмасын бас — жасанды интеллекттің ішкі әлеміне бірге аттанамыз!'}],
+ welcome:[{t:'Қош келдің, зерттеуші! Мен — сенің виртуалды гидің.'},{t:'Қазір біз цифрлық мидың ішіне еніп, жасанды интеллекттің қалай жұмыс істейтінін бірге көреміз.'}],
+ z0:[{t:'Міне, біз деректер әлеміндеміз.'},{t:'Жасанды интеллект дәл осындай деректерден үйренеді.'},
+  {t:'Айналаңа қара: мәтін, кескін, дыбыс, бейне және сандар қалқып жүр.',cue:d=>gSeq(0,[0,1,2,3,4],d)},
+  {t:'Компьютер үшін олардың бәрі — сандар.'},{t:'Кез келген объектіні басып, ол туралы толығырақ біл.'},
+  {t:'Ал ортаға ағып жатқан жарық бөлшектері бізді келесі аймаққа — нейрондық желіге бастайды.'}],
+ z1:[{t:'Алдыңда — нейрондық желі, саяхатымыздың ең әсерлі бөлігі.'},
+  {t:'Бирюза түсті кіріс қабаты деректерді қабылдайды.',cue:()=>gLayer(0)},
+  {t:'Көк жасырын қабаттар сандарды салмақтарға көбейтіп, белгілерді іздейді.',cue:()=>gLayer(1)},
+  {t:'Күлгін шығыс қабаты соңғы жауапты береді.',cue:()=>gLayer(2)},
+  {t:'Енді сурет таңдап, «Ақпаратты жіберу» батырмасын бас та, сигналдың желі арқылы қалай жүгіретінін бақыла.',cue:()=>gLayer(-1)}],
+ z2:[{t:'Модель бірден ақылды болып тумайды — ол оқиды.'},{t:'Мұнда желі мысық пен итті ажыратуды үйренеді.'},{t:'Алдымен ол болжам жасайды, бірақ басында жиі қателеседі.'},
+  {t:'Сосын қатесін есептеп, байланыстардың салмағын аздап түзетеді.'},{t:'Сызықтардың қалыңдығы өзгергенін байқа — бұл модельдің үйреніп жатқан сәті.'},{t:'«Оқытуды бастау» батырмасын басып көр.'}],
+ z3:[{t:'Біз модельдің жүрегіне — жасанды интеллект процессорына келдік.'},{t:'Мұнда оқытылған модель бұрын көрмеген жаңа деректі өңдейді.'},
+  {t:'Алдымен дерек сандарға айналады, содан кейін модель таныс заңдылықтарды іздейді.'},{t:'Соңында ол ең ықтимал жауапты ұсынады.'},
+  {t:'Бірақ бұл — болжам, оны тексеру адамның қолында.'},{t:'«Келесі қадам» арқылы әр кезеңді өзің бақыла.'}],
+ z4:[{t:'Нәтижелер кеңістігіне қош келдің!'},{t:'Процессордан төрт бағытқа жарық тарайды.'},
+  {t:'Болжау ертеңгі ауа райын айтады.',cue:d=>gLit(4,0,d)},{t:'Ұсыныс беру саған ұнайтын бейнені табады.',cue:d=>gLit(4,1,d)},
+  {t:'Жіктеу суреттегі мысық пен итті ажыратады.',cue:d=>gLit(4,2,d)},{t:'Ал ауытқуларды анықтау күдікті банк операциясын байқайды.',cue:d=>gLit(4,3,d)},
+  {t:'Кері байланысты қосып көр: жаңа деректер модельді одан әрі жетілдіруге көмектеседі.'}],
+ final:[{t:'Құттықтаймын! Сен жасанды интеллекттің ішкі әлемін толық аралап шықтың.'},
+  {t:'Деректер оқытуға, оқыту модельге, модель нәтижеге айналады, ал кері байланыс бұл шеңберді қайта бастайды.'},
+  {t:'Жасанды интеллект — адамның мүмкіндіктерін кеңейтетін құрал.'},{t:'Оның нәтижесін бағалау және жауапкершілікпен пайдалану — біздің қолымызда.'},{t:'Саяхатқа қатысқаның үшін рахмет!'}]};
+const RATE=.9;
+const G={on:false,userOff:false,voice:null,vLoaded:false,mode:'',warned:false,q:[],i:0,key:'',playing:false,paused:false,started:false,
+  u:null,tok:0,timer:0,wd:0,t0:0,dur:1,bd:false,words:[],wi:-1,cueT:[],userSeg:false,ready:false};
+const gbox=$('#guide'),gtext=$('#gtext'),gbar=$('#gbar'),gname=$('#gname'),gnote=$('#gnote'),gplay=$('#gplay'),gbtn=$('#gbtn');
+
+/* ---------- voice detection: best Kazakh voice on this device ---------- */
+function gVoices(){if(!SS)return[];try{return SS.getVoices()||[]}catch(e){return[]}}
+function gPick(){const vs=gVoices();if(vs.length)G.vLoaded=true;
+  const kk=vs.filter(v=>/^kk([-_]|$)/i.test(v.lang||'')||/kazakh|қазақ|казах/i.test(v.name||''));if(!kk.length){G.voice=null;return}
+  const sc=v=>(/natural|neural|online|premium|enhanced|wavenet/i.test(v.name)?4:0)+(/aigul|айгүл|айгуль|female|woman/i.test(v.name)?2:0)+(/^kk[-_]kz/i.test(v.lang)?1:0)+(v.localService?0:.5);
+  kk.sort((a,b)=>sc(b)-sc(a));G.voice=kk[0];if(G.mode==='text'&&!G.playing)G.mode=''}
+if(SS){gPick();try{if(SS.addEventListener)SS.addEventListener('voiceschanged',gPick);else SS.onvoiceschanged=gPick}catch(e){}setTimeout(gPick,600);setTimeout(gPick,2000)}
+
+/* ---------- subtitles ---------- */
+function gRender(it){const raw=it.t.split(/\s+/).filter(Boolean);let sp='',pos=[];gtext.innerHTML='';
+  raw.forEach((w,k)=>{const c=w==='—'?',':w.replace(/[«»"]/g,'');pos.push(sp.length);sp+=(k?' ':'')+c;if(k)pos[k]++;
+    const s=document.createElement('span');s.textContent=w+' ';gtext.appendChild(s)});
+  G.words=[...gtext.children];G.wpos=pos;G.wi=-1;return sp}
+function gMark(n){n=Math.min(n,G.words.length-1);if(n===G.wi)return;for(let k=0;k<G.words.length;k++)G.words[k].classList.toggle('on',k<=n);G.wi=n}
+function gProg(f){gbar.style.width=((G.i+clamp(f,0,1))/Math.max(1,G.q.length)*100).toFixed(1)+'%'}
+function gTick(){if(!G.playing||G.paused||!G.started)return;const f=(performance.now()-G.t0)/1000/G.dur;gProg(f);if(!G.bd)gMark(Math.floor(clamp(f,0,1)*G.words.length))}
+
+/* ---------- box state / layout ---------- */
+const IP='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',IPA='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>';
+function gUI(){const talk=G.playing&&!G.paused;gbox.classList.toggle('talk',talk&&G.mode==='voice');gbox.classList.toggle('done',!G.playing&&!G.ready);gbox.classList.toggle('ready',G.ready);
+  gplay.innerHTML=talk?IPA:IP;gplay.setAttribute('aria-label',talk?'Кідірту':G.paused?'Жалғастыру':'Тыңдау');gplay.title=gplay.getAttribute('aria-label');
+  $('#gkind').textContent=G.mode==='text'?'Мәтіндік гид':'Аудиогид';gtext.setAttribute('aria-live',G.mode==='text'?'polite':'off');
+  gbtn.setAttribute('aria-pressed',G.on);gbtn.setAttribute('aria-label',G.on?'Аудиогидті өшіру':'Аудиогидті қосу');gbtn.title=gbtn.getAttribute('aria-label')}
+function gShow(){if(gbox.hidden){gbox.hidden=false;requestAnimationFrame(()=>{gbox.classList.add('on');layoutFree()})}$('#hint').classList.remove('on')}
+function gHide(){gbox.classList.remove('on');gbox.hidden=true;G.ready=false;layoutFree()}
+function gLayout(x0,x1,y0,y1,desk){if(gbox.hidden)return null;const w=Math.max(220,Math.min(desk?640:cw-20,x1-x0-24));gbox.style.width=w+'px';gbox.style.left=Math.round((x0+x1)/2-w/2)+'px';
+  if(!desk&&mode==='zone'){gbox.style.bottom='auto';gbox.style.top=(y0+4)+'px'}else{gbox.style.top='auto';gbox.style.bottom=Math.round(ch-y1+14)+'px'}return gbox.getBoundingClientRect()}
+function gDuck(on){try{if(SND.on&&SND.g)SND.g.gain.setTargetAtTime(on?.022:.07,SND.ctx.currentTime,.3)}catch(e){}}
+
+/* ---------- scene cues: the guide "points" at what it is talking about ---------- */
+function gClearCues(reset){G.cueT.forEach(clearTimeout);G.cueT=[];if(reset){if(Z0.sel<0)Z0.hov=-1;if(Z4.sel<0)Z4.hov=-1;DOBJ.concat(ROBJ).forEach(o=>o.lb.classList.remove('lit'))}}
+function gSeq(z,arr,d){arr.forEach((v,k)=>G.cueT.push(setTimeout(()=>gLit(z,v,d/arr.length),k*d*1000/arr.length)))}
+function gLit(z,i,d){if(mode!=='zone'||cur!==z)return;const Gz=z===0?Z0:Z4,O=z===0?DOBJ:ROBJ;if(Gz.sel>=0)return;Gz.hov=i;O.forEach((o,k)=>o.lb.classList.toggle('lit',k===i));
+  G.cueT.push(setTimeout(()=>{if(Gz.hov===i)Gz.hov=-1;O[i].lb.classList.remove('lit')},Math.max(.8,d)*1000))}
+function gLayer(l){if(mode!=='zone'||cur!==1||G.userSeg)return;NS.focus=l;$$('#lseg button').forEach(x=>x.classList.toggle('on',+x.dataset.l===l));$('#ltext').textContent=LTXT[l+1]}
+$$('#lseg button').forEach(b=>b.addEventListener('click',e=>{if(e.isTrusted)G.userSeg=true}));
+
+/* ---------- playback ---------- */
+function gStop(){G.tok++;clearTimeout(G.timer);clearTimeout(G.wd);gClearCues(true);if(SS)try{SS.cancel()}catch(e){}G.playing=false;G.paused=false;G.started=false;gDuck(false)}
+function gNoteText(){G.mode='text';if(G.warned)return;G.warned=true;gnote.hidden=false;
+  gnote.textContent='Бұл құрылғыда қазақша дауыс жоқ, сондықтан түсіндірме субтитрмен көрсетіледі. Дауыспен тыңдау үшін Microsoft Edge браузерін немесе қазақ тілі орнатылған құрылғыны қолданыңыз. (Жабу үшін бас)';
+  setTimeout(()=>{gnote.hidden=true;layoutFree()},11000)}
+gnote.addEventListener('click',()=>{gnote.hidden=true;layoutFree()});
+function gPlay(key){gStop();G.ready=false;G.key=key==='start'?'z0':key;
+  G.q=(key==='start'?GTX.welcome.map(s=>Object.assign({sec:'welcome'},s)).concat(GTX.z0.map(s=>Object.assign({sec:'z0'},s))):(GTX[key]||[]).map(s=>Object.assign({sec:key},s)));
+  G.i=0;G.playing=true;G.paused=false;gShow();
+  if(!SS||!SU)gNoteText();
+  else if(!G.voice&&!G.vLoaded){G.mode='wait';gtext.textContent='Дауыс жүктелуде…';gUI();const tok=G.tok;let n=0;
+    const poll=()=>{if(tok!==G.tok)return;gPick();if(G.voice||G.vLoaded||++n>12){G.mode=G.voice?'voice':'';if(!G.voice)gNoteText();gSay()}else setTimeout(poll,150)};poll();return}
+  else if(G.voice)G.mode='voice';else gNoteText();
+  gSay()}
+function gSay(){const it=G.q[G.i];if(!it){gDone();return}const tok=++G.tok;clearTimeout(G.timer);clearTimeout(G.wd);
+  gname.textContent=GNAME[it.sec]||'';const sp=gRender(it);G.bd=false;G.started=false;G.dur=Math.max(1.6,sp.length/(13.5*RATE))+.3;gUI();gProg(0);
+  const begin=()=>{if(tok!==G.tok||G.started)return;G.started=true;G.t0=performance.now();gClearCues(false);if(it.cue)it.cue(G.dur)};
+  if(G.mode==='voice'){gDuck(true);const u=new SU(sp);u.lang=G.voice.lang||'kk-KZ';u.voice=G.voice;u.rate=RATE;u.pitch=1;u.volume=1;
+    u.onstart=begin;
+    u.onboundary=e=>{if(tok!==G.tok||(e.name&&e.name!=='word'))return;G.bd=true;begin();let k=0;while(k+1<G.wpos.length&&G.wpos[k+1]<=e.charIndex)k++;gMark(k)};
+    u.onend=()=>{if(tok===G.tok)gNext(tok)};
+    u.onerror=e=>{if(tok!==G.tok)return;const er=e&&e.error;if(er==='interrupted'||er==='canceled')return;
+      if(er==='not-allowed'){G.paused=true;G.started=false;gUI();return}
+      if(/unavailable|synthesis-failed|language/.test(er||'')){G.voice=null;gNoteText();gUI();gSay();return}gNext(tok)};
+    G.u=u;try{if(SS.paused)SS.resume();SS.speak(u)}catch(e){gNoteText();gSay();return}
+    setTimeout(begin,700); /* some engines never fire onstart */
+    G.wd=setTimeout(()=>{if(tok===G.tok&&!G.paused)gNext(tok)},G.dur*2600+4500);
+  }else{begin();G.timer=setTimeout(()=>{if(tok===G.tok)gNext(tok)},G.dur*1000+700)}}
+function gNext(tok){clearTimeout(G.wd);clearTimeout(G.timer);gMark(1e9);gProg(1);G.timer=setTimeout(()=>{if(tok!==G.tok||G.paused)return;G.i++;gSay()},G.mode==='voice'?420:250)}
+function gDone(){G.playing=false;G.started=false;gDuck(false);gbar.style.width='100%';gUI();setTimeout(()=>gClearCues(true),1200);layoutFree()}
+function gPause(){if(!G.playing||G.paused)return;G.paused=true;G.tok++;G.started=false;clearTimeout(G.timer);clearTimeout(G.wd);gClearCues(false);if(SS)try{SS.cancel()}catch(e){}gDuck(false);gUI()}
+function gResume(){if(!G.playing)return;G.paused=false;gSay()}   /* restarts the current sentence: reliable on Android, iOS and desktop */
+function gKey(){return mode==='zone'?'z'+cur:mode==='final'?'final':'intro'}
+function gReady(key){G.ready=true;G.key=key;G.playing=false;gname.textContent=GNAME[key]||'';gtext.textContent='Аудиогид дайын. Тыңдау үшін ▶ батырмасын бас.';gbar.style.width='0';gShow();gUI()}
+
+/* ---------- hooks used by navigation ---------- */
+function gEnter(key,from,snap){if(key==='z1'||key==='start')G.userSeg=false;
+  if(snap){if(!G.userOff)gReady(key==='start'?'z0':key);return}
+  if(from==='intro'&&!G.userOff)G.on=true;
+  if(!G.on){gStop();if(!gbox.hidden)gHide();gUI();return}
+  gPlay(key)}
+function gLeave(){gStop();if(!gbox.hidden)gHide();gUI()}
+function gStartGesture(){if(!G.userOff)G.on=true}
+
+/* ---------- buttons ---------- */
+gplay.addEventListener('click',()=>{if(G.ready||!G.playing){G.on=true;G.userOff=false;gPlay(G.ready?G.key:gKey())}else if(G.paused)gResume();else gPause();gUI()});
+$('#greplay').addEventListener('click',()=>{G.on=true;G.userOff=false;gPlay(gKey())});
+$('#goff').addEventListener('click',()=>{G.on=false;G.userOff=true;gStop();gHide();gUI()});
+gbtn.addEventListener('click',()=>{if(G.on){G.on=false;G.userOff=true;gStop();gHide()}else{G.on=true;G.userOff=false;gPlay(gKey())}gUI()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.playing&&!G.paused)gPause()});
+addEventListener('pagehide',()=>{if(SS)try{SS.cancel()}catch(e){}});
+if('ResizeObserver' in window)new ResizeObserver(()=>layoutFree()).observe(gbox);
+gUI();
+
+resize();refresh();trUI();procUI();
+if(REN.kind==='2d')setTimeout(()=>toast('Құрылғыңыз WebGL қолдамайды — жеңілдетілген 2D нұсқа көрсетілді'),900);
+route(true);
+if(mode==='intro'){Object.assign(cam,viewFn());fly(3.4,'arc',{});tw.from.dist=cam.dist*2.6;tw.from.pitch=.45}
+requestAnimationFrame(frame);
+
+})();
+</script>
+</body>
+</html>
